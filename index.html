@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PNGCrate – Admin Panel</title>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/jpeg" href="PNGCrate.jpg" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ===== SECTION: ADMIN LOGIN SCREEN ===== -->
+  <div id="adminLoginScreen" class="admin-login-screen">
+    <div class="login-theme-corner">
+      <button type="button" id="loginThemeToggle" class="icon-btn" title="Toggle Light/Dark Mode" aria-label="Toggle Theme">
+        <i class="fa-regular fa-moon"></i>
+      </button>
+    </div>
+
+    <div class="admin-login-card">
+      <div class="brand-logo login-brand">
+        <img src="PNGCrate.jpg" alt="PNGCrate Logo" class="logo-img" />
+        <span class="logo-text">PNG<span>Crate</span></span>
+      </div>
+      <h2>Admin Panel Login</h2>
+      <p class="muted-note">Sign in with your authorized Firebase Admin account.</p>
+
+      <form id="adminLoginForm" class="stack-form">
+        <div class="form-group">
+          <label for="adminEmailInput">Admin Email</label>
+          <input type="email" id="adminEmailInput" required placeholder="admin@gmail.com" />
+        </div>
+        <div class="form-group">
+          <label for="adminPasswordInput">Password</label>
+          <input type="password" id="adminPasswordInput" required placeholder="Enter password" />
+        </div>
+        <button type="submit" id="adminLoginBtn" class="btn btn-primary btn-full">
+          <i class="fa-solid fa-shield-halved"></i> Sign In to Admin Panel
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== SECTION: ADMIN APP SHELL ===== -->
+  <div id="adminApp" class="admin-app hidden">
+
+    <!-- SIDEBAR -->
+    <aside id="adminSidebar" class="admin-sidebar">
+      <div class="sidebar-top">
+        <div class="brand-logo">
+          <img src="PNGCrate.jpg" alt="PNGCrate Logo" class="logo-img" />
+          <span class="logo-text">PNG<span>Crate</span></span>
+        </div>
+        <button type="button" id="closeSidebarBtn" class="icon-btn show-mobile" aria-label="Close Menu">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button type="button" class="nav-item active" data-tab="dashboard">
+          <i class="fa-solid fa-chart-pie"></i> Dashboard
+        </button>
+        <button type="button" class="nav-item" data-tab="upload">
+          <i class="fa-solid fa-cloud-arrow-up"></i> Upload PNG
+        </button>
+        <button type="button" class="nav-item" data-tab="manage">
+          <i class="fa-regular fa-images"></i> Manage PNGs
+        </button>
+        <button type="button" class="nav-item" data-tab="pending">
+          <i class="fa-regular fa-clock"></i> Pending Queue
+          <span id="sidebarPendingBadge" class="badge-pill hidden">0</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="categories">
+          <i class="fa-solid fa-tags"></i> Categories
+        </button>
+        <button type="button" class="nav-item" data-tab="settings">
+          <i class="fa-solid fa-sliders"></i> Site Settings
+        </button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="admin-account-chip">
+          <i class="fa-solid fa-circle-check verified-tick"></i>
+          <span id="adminConnectedEmail">admin</span>
+        </div>
+        <button type="button" id="adminLogoutBtn" class="btn btn-danger-outline btn-full btn-sm">
+          <i class="fa-solid fa-right-from-bracket"></i> Log Out
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="admin-main">
+      <!-- TOP BAR -->
+      <header class="admin-topbar">
+        <div class="topbar-left">
+          <button type="button" id="openSidebarBtn" class="icon-btn show-mobile" aria-label="Open Menu">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <h1 id="topbarTitle">Dashboard</h1>
+        </div>
+
+        <div class="topbar-right">
+          <button type="button" id="adminThemeToggle" class="icon-btn" title="Toggle Light/Dark Mode" aria-label="Toggle Theme">
+            <i class="fa-regular fa-moon"></i>
+          </button>
+          <a href="../PNGCrate/index.html" target="_blank" class="btn btn-ghost btn-sm">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i> <span class="hide-sm">View Site</span>
+          </a>
+        </div>
+      </header>
+
+      <!-- TAB CONTAINER -->
+      <main class="admin-content">
+
+        <!-- TAB 1: DASHBOARD -->
+        <section id="tab-dashboard" class="tab-view active">
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-icon blue"><i class="fa-regular fa-images"></i></div>
+              <div><span>Live PNGs</span><strong id="statTotalPngs">0</strong></div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon green"><i class="fa-solid fa-download"></i></div>
+              <div><span>Total Downloads</span><strong id="statTotalDownloads">0</strong></div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon purple"><i class="fa-regular fa-user"></i></div>
+              <div><span>Total Users</span><strong id="statTotalUsers">0</strong></div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon amber"><i class="fa-regular fa-clock"></i></div>
+              <div><span>Pending Review</span><strong id="statPendingCount">0</strong></div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <h3><i class="fa-solid fa-bolt"></i> Quick Actions</h3>
+            <div class="quick-actions-row">
+              <button type="button" class="btn btn-primary" data-goto="upload">
+                <i class="fa-solid fa-cloud-arrow-up"></i> Upload New PNG
+              </button>
+              <button type="button" class="btn btn-ghost" data-goto="pending">
+                <i class="fa-regular fa-clock"></i> Review Pending Queue
+              </button>
+              <button type="button" class="btn btn-ghost" data-goto="manage">
+                <i class="fa-regular fa-images"></i> Manage Library
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: UPLOAD PNG (CLOUDINARY) -->
+        <section id="tab-upload" class="tab-view">
+          <form id="adminUploadForm" class="studio-layout">
+            <div class="studio-left">
+              <label for="aUploadFile" class="drop-zone">
+                <input type="file" id="aUploadFile" accept="image/png,image/webp" hidden />
+                <div id="aDropPlaceholder" class="drop-placeholder">
+                  <i class="fa-solid fa-cloud-arrow-up"></i>
+                  <h3>Click or drop PNG here</h3>
+                  <p>Uploads directly to Cloudinary (Verified Admin)</p>
+                </div>
+                <img id="aUploadPreview" class="drop-preview hidden" alt="Preview" />
+              </label>
+
+              <div class="specs-card compact">
+                <div><span>Resolution</span><strong id="aSpecRes">—</strong></div>
+                <div><span>Size</span><strong id="aSpecSize">—</strong></div>
+                <div><span>Format</span><strong id="aSpecFmt">—</strong></div>
+              </div>
+            </div>
+
+            <div class="studio-right panel-card">
+              <div class="form-group">
+                <label for="aTitle">Title *</label>
+                <input type="text" id="aTitle" required placeholder="e.g., Minecraft Diamond Sword" />
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="aCategory">Category *</label>
+                  <select id="aCategory" required></select>
+                </div>
+                <div class="form-group">
+                  <label for="aLicense">License</label>
+                  <select id="aLicense">
+                    <option value="Free for Personal & Creator Use">Free for Creators</option>
+                    <option value="CC0 / Public Domain">CC0 / Public Domain</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="aTagInput">Tags (Press Enter)</label>
+                <div class="tag-input-wrap">
+                  <div id="aTagsList" class="tags-chip-list"></div>
+                  <input type="text" id="aTagInput" placeholder="Add tag..." />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="aDescription">Description (SEO)</label>
+                <textarea id="aDescription" rows="3" placeholder="Short description for Google Images SEO..."></textarea>
+              </div>
+
+              <div id="aUploadProgressWrap" class="upload-progress hidden">
+                <div class="progress-bar-wrap"><div id="aUploadProgressBar" class="progress-fill"></div></div>
+                <span id="aUploadProgressText">0%</span>
+              </div>
+
+              <button type="submit" id="aPublishBtn" class="btn btn-primary btn-full">
+                <i class="fa-solid fa-rocket"></i> Publish Live Now
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- TAB 3: MANAGE PNGS -->
+        <section id="tab-manage" class="tab-view">
+          <div class="panel-card toolbar-card">
+            <input type="text" id="manageSearchInput" class="mini-search" placeholder="Search PNGs..." />
+            <select id="manageCategoryFilter" class="select-input">
+              <option value="all">All Categories</option>
+            </select>
+          </div>
+          <div id="manageList" class="admin-png-grid"></div>
+          <div id="manageEmpty" class="empty-state hidden"><p>No live PNGs found.</p></div>
+        </section>
+
+        <!-- TAB 4: PENDING QUEUE -->
+        <section id="tab-pending" class="tab-view">
+          <div id="pendingList" class="admin-png-grid"></div>
+          <div id="pendingEmpty" class="empty-state hidden">
+            <i class="fa-regular fa-circle-check"></i>
+            <p>All caught up! No pending PNGs.</p>
+          </div>
+        </section>
+
+        <!-- TAB 5: CATEGORIES -->
+        <section id="tab-categories" class="tab-view">
+          <div class="panel-card max-w-md">
+            <h3>Manage Categories</h3>
+            <form id="addCategoryForm" class="inline-form">
+              <input type="text" id="newCategoryInput" required placeholder="e.g., Shaders, Mobs" />
+              <button type="submit" class="btn btn-primary btn-sm">Add</button>
+            </form>
+            <div id="categoryList" class="category-manage-list"></div>
+          </div>
+        </section>
+
+        <!-- TAB 6: SITE SETTINGS -->
+        <section id="tab-settings" class="tab-view">
+          <div class="panel-card max-w-md">
+            <h3><i class="fa-solid fa-sliders"></i> Site Configuration</h3>
+            <form id="siteConfigForm" class="stack-form">
+              <div class="form-group">
+                <label for="cfgPerPage">PNGs Per Page</label>
+                <input type="number" id="cfgPerPage" min="4" max="48" value="12" />
+              </div>
+              <div class="form-group">
+                <label for="cfgContactEmail">Contact Email</label>
+                <input type="email" id="cfgContactEmail" placeholder="info@pngcrate.com" />
+              </div>
+              <div class="form-group">
+                <label for="cfgAnnouncement">Announcement Bar Text (Optional)</label>
+                <input type="text" id="cfgAnnouncement" placeholder="New Minecraft PNGs added!" />
+              </div>
+              <label class="checkbox-row">
+                <input type="checkbox" id="cfgAllowUploads" />
+                <span>Allow users to submit PNGs</span>
+              </label>
+              <label class="checkbox-row">
+                <input type="checkbox" id="cfgAnnouncementEnabled" />
+                <span>Show Announcement Bar</span>
+              </label>
+              <label class="checkbox-row">
+                <input type="checkbox" id="cfgMaintenance" />
+                <span>Enable Maintenance Mode</span>
+              </label>
+              <button type="submit" class="btn btn-primary">Save Settings</button>
+            </form>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- CONFIRM MODAL -->
+  <div id="confirmModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3 id="confirmModalTitle">Confirm</h3>
+      <p id="confirmModalMessage">Are you sure?</p>
+      <div class="modal-actions">
+        <button type="button" id="confirmCancelBtn" class="btn btn-ghost">Cancel</button>
+        <button type="button" id="confirmOkBtn" class="btn btn-danger">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>
