@@ -1,4 +1,3 @@
-// ===== SECTION: FIREBASE & CLOUDINARY CONFIG =====
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
   getAuth,
@@ -34,14 +33,13 @@ const firebaseConfig = {
 const CLOUDINARY_CLOUD_NAME = "vqdrm0pq";
 const CLOUDINARY_UPLOAD_PRESET = "PNGCrate";
 
-// Official Admin Email (Exact match with your Firebase Auth user email)
+// Official Admin Email (Exact match)
 const ADMIN_EMAIL = "mirzarehanbaig18122006@gmail.com";
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-// ===== SECTION: CLOUDINARY UPLOAD HELPER =====
 async function uploadToCloudinary(file, onProgress) {
   return new Promise((resolve, reject) => {
     const formData = new FormData();
@@ -67,7 +65,6 @@ async function uploadToCloudinary(file, onProgress) {
   });
 }
 
-// ===== SECTION: STATE & HELPERS =====
 const state = {
   user: null,
   pngs: [],
@@ -93,7 +90,7 @@ const $ = (id) => document.getElementById(id);
 
 function escapeHtml(str = "") {
   return String(str).replace(/[&<>"']/g, (m) => ({
-    "&": "&", "<": "<", ">": ">", '"': "", "": ""
+    "&": "&", "<": "<", ">": ">", '"': """, "'": "'"
   }[m]));
 }
 
@@ -127,7 +124,6 @@ function formatBytes(b) {
   return b < 1048576 ? `${(b / 1024).toFixed(1)} KB` : `${(b / 1048576).toFixed(2)} MB`;
 }
 
-// ===== SECTION: THEME (DEFAULT LIGHT, PERSISTENT DARK) =====
 function applyTheme(choice = "light") {
   document.documentElement.setAttribute("data-theme", choice);
   localStorage.setItem("pngcrate_admin_theme", choice);
@@ -144,7 +140,6 @@ function toggleTheme() {
   applyTheme(current === "dark" ? "light" : "dark");
 }
 
-// ===== SECTION: NAVIGATION TABS =====
 const TAB_TITLES = {
   dashboard: "Dashboard",
   upload: "Upload PNG",
@@ -163,9 +158,8 @@ function switchTab(tabName) {
   $("adminSidebar").classList.remove("open");
 }
 
-// ===== SECTION: AUTH STATE =====
 onAuthStateChanged(auth, async (user) => {
-  if (user && user.email === ADMIN_EMAIL) {
+  if (user && (user.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
     state.user = user;
     $("adminLoginScreen").classList.add("hidden");
     $("adminApp").classList.remove("hidden");
@@ -183,9 +177,7 @@ onAuthStateChanged(auth, async (user) => {
   }
 });
 
-// ===== SECTION: DATA LOADERS =====
 async function loadAllData() {
-  // Load PNGs
   try {
     const snap = await getDocs(query(collection(db, "pngs"), orderBy("createdAt", "desc")));
     state.pngs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
@@ -194,18 +186,15 @@ async function loadAllData() {
     state.pngs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
   }
 
-  // Load Users
   const uSnap = await getDocs(collection(db, "users")).catch(() => ({ docs: [] }));
   state.users = uSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
 
-  // Load Categories
   const cSnap = await getDocs(collection(db, "categories")).catch(() => ({ docs: [] }));
   if (!cSnap.empty) {
     state.categoryDocs = cSnap.docs.map((d) => ({ id: d.id, name: d.data().name })).filter((c) => c.name);
     state.categories = state.categoryDocs.map((c) => c.name);
   }
 
-  // Load Site Config
   const cfgSnap = await getDoc(doc(db, "settings", "siteConfig")).catch(() => null);
   if (cfgSnap && cfgSnap.exists()) {
     state.siteConfig = { ...state.siteConfig, ...cfgSnap.data() };
@@ -232,7 +221,6 @@ function updateDashboardStats() {
   badge.classList.toggle("hidden", pending.length === 0);
 }
 
-// ===== SECTION: CATEGORIES =====
 function renderCategoriesUI() {
   $("aCategory").innerHTML = state.categories
     .map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`)
@@ -270,7 +258,6 @@ function renderCategoriesUI() {
   });
 }
 
-// ===== SECTION: MANAGE & PENDING LISTS =====
 function renderManageList() {
   let list = state.pngs.filter((p) => p.status !== "pending");
   if (state.manageCategory !== "all") {
@@ -354,7 +341,6 @@ function populateSiteSettingsForm() {
   $("cfgMaintenance").checked = Boolean(state.siteConfig.maintenanceMode);
 }
 
-// ===== SECTION: ADMIN UPLOAD TAGS =====
 function renderAdminTags() {
   $("aTagsList").innerHTML = state.uploadTags
     .map((t, i) => `<span class="tag-chip-edit">${escapeHtml(t)} <button type="button" data-idx="${i}"><i class="fa-solid fa-xmark"></i></button></span>`)
@@ -367,17 +353,22 @@ function renderAdminTags() {
   });
 }
 
-// ===== SECTION: EVENTS =====
 function initEvents() {
-  // Theme toggles
   $("adminThemeToggle").addEventListener("click", toggleTheme);
   $("loginThemeToggle").addEventListener("click", toggleTheme);
 
-  // Mobile sidebar
+  // Password Eye Toggle
+  $("togglePasswordBtn").addEventListener("click", () => {
+    const input = $("adminPasswordInput");
+    const icon = $("togglePasswordBtn").querySelector("i");
+    const isHidden = input.type === "password";
+    input.type = isHidden ? "text" : "password";
+    icon.className = isHidden ? "fa-regular fa-eye-slash" : "fa-regular fa-eye";
+  });
+
   $("openSidebarBtn").addEventListener("click", () => $("adminSidebar").classList.add("open"));
   $("closeSidebarBtn").addEventListener("click", () => $("adminSidebar").classList.remove("open"));
 
-  // Admin Login / Logout
   $("adminLoginForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const btn = $("adminLoginBtn");
@@ -390,13 +381,13 @@ function initEvents() {
       btn.disabled = false;
     }
   });
+
   $("adminLogoutBtn").addEventListener("click", async () => {
     if (await customConfirm("Log Out", "Log out of Admin Panel?", "Log Out")) {
       await signOut(auth);
     }
   });
 
-  // Navigation
   document.querySelectorAll(".nav-item").forEach((b) => {
     b.addEventListener("click", () => switchTab(b.dataset.tab));
   });
@@ -404,7 +395,6 @@ function initEvents() {
     b.addEventListener("click", () => switchTab(b.dataset.goto));
   });
 
-  // Manage filters
   $("manageSearchInput").addEventListener("input", (e) => {
     state.manageSearch = e.target.value;
     renderManageList();
@@ -414,7 +404,6 @@ function initEvents() {
     renderManageList();
   });
 
-  // Categories form
   $("addCategoryForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const name = $("newCategoryInput").value.trim();
@@ -425,7 +414,6 @@ function initEvents() {
     loadAllData();
   });
 
-  // Site Settings form
   $("siteConfigForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const updates = {
@@ -441,7 +429,6 @@ function initEvents() {
     showToast("Site settings saved!");
   });
 
-  // Upload file preview
   $("aUploadFile").addEventListener("change", (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -468,7 +455,6 @@ function initEvents() {
     reader.readAsDataURL(file);
   });
 
-  // Tags input
   $("aTagInput").addEventListener("keydown", (e) => {
     if (e.key === "Enter") {
       e.preventDefault();
@@ -481,7 +467,6 @@ function initEvents() {
     }
   });
 
-  // Admin Upload Submit (Cloudinary)
   $("adminUploadForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     if (!state.uploadFile) return showToast("Select a PNG first.", "error");
