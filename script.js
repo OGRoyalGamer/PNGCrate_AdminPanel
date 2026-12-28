@@ -90,7 +90,7 @@ const $ = (id) => document.getElementById(id);
 
 function escapeHtml(str = "") {
   return String(str).replace(/[&<>"']/g, (m) => ({
-    "&": "&", "<": "<", ">": ">", '"': """, "'": "'"
+    "&": "&", "<": "<", ">": ">", '"': "", "": ""
   }[m]));
 }
 
