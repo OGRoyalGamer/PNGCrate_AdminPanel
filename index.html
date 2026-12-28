@@ -5,22 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PNGCrate – Admin Panel</title>
 
-  <!-- Favicon -->
   <link rel="icon" type="image/jpeg" href="PNGCrate.jpg" />
 
-  <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
 
-  <!-- Font Awesome -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 
-  <!-- ===== SECTION: ADMIN LOGIN SCREEN ===== -->
+  <!-- ===== ADMIN LOGIN SCREEN ===== -->
   <div id="adminLoginScreen" class="admin-login-screen">
     <div class="login-theme-corner">
       <button type="button" id="loginThemeToggle" class="icon-btn" title="Toggle Light/Dark Mode" aria-label="Toggle Theme">
@@ -39,12 +35,19 @@
       <form id="adminLoginForm" class="stack-form">
         <div class="form-group">
           <label for="adminEmailInput">Admin Email</label>
-          <input type="email" id="adminEmailInput" required placeholder="admin@gmail.com" />
+          <input type="email" id="adminEmailInput" value="mirzarehanbaig18122006@gmail.com" required placeholder="mirzarehanbaig18122006@gmail.com" />
         </div>
+
         <div class="form-group">
           <label for="adminPasswordInput">Password</label>
-          <input type="password" id="adminPasswordInput" required placeholder="Enter password" />
+          <div class="password-input-wrap">
+            <input type="password" id="adminPasswordInput" required placeholder="Enter password" />
+            <button type="button" id="togglePasswordBtn" class="password-eye-btn" aria-label="Show or hide password" title="Show/Hide Password">
+              <i class="fa-regular fa-eye"></i>
+            </button>
+          </div>
         </div>
+
         <button type="submit" id="adminLoginBtn" class="btn btn-primary btn-full">
           <i class="fa-solid fa-shield-halved"></i> Sign In to Admin Panel
         </button>
@@ -52,10 +55,9 @@
     </div>
   </div>
 
-  <!-- ===== SECTION: ADMIN APP SHELL ===== -->
+  <!-- ===== ADMIN APP SHELL ===== -->
   <div id="adminApp" class="admin-app hidden">
 
-    <!-- SIDEBAR -->
     <aside id="adminSidebar" class="admin-sidebar">
       <div class="sidebar-top">
         <div class="brand-logo">
@@ -100,9 +102,7 @@
       </div>
     </aside>
 
-    <!-- MAIN CONTENT -->
     <div class="admin-main">
-      <!-- TOP BAR -->
       <header class="admin-topbar">
         <div class="topbar-left">
           <button type="button" id="openSidebarBtn" class="icon-btn show-mobile" aria-label="Open Menu">
@@ -115,13 +115,12 @@
           <button type="button" id="adminThemeToggle" class="icon-btn" title="Toggle Light/Dark Mode" aria-label="Toggle Theme">
             <i class="fa-regular fa-moon"></i>
           </button>
-          <a href="../PNGCrate/index.html" target="_blank" class="btn btn-ghost btn-sm">
+          <a href="https://ogroyalgamer.github.io/PNGCrate/" target="_blank" class="btn btn-ghost btn-sm">
             <i class="fa-solid fa-arrow-up-right-from-square"></i> <span class="hide-sm">View Site</span>
           </a>
         </div>
       </header>
 
-      <!-- TAB CONTAINER -->
       <main class="admin-content">
 
         <!-- TAB 1: DASHBOARD -->
