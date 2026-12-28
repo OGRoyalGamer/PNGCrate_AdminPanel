@@ -1,8 +1,6 @@
-/* ===== SECTION: RESET & VARIABLES ===== */
 :root {
   --font-main: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
 
-  /* Light Mode (Default) */
   --bg: #f6f8fb;
   --surface: #ffffff;
   --surface-2: #f0f3f7;
@@ -10,7 +8,6 @@
   --text: #0f172a;
   --text-muted: #64748b;
 
-  /* Brand Colors */
   --primary: #10b981;
   --primary-hover: #059669;
   --blue: #2563eb;
@@ -21,7 +18,6 @@
   --purple: #8b5cf6;
   --verified: #1d9bf0;
 
-  /* Checkerboard (Light) */
   --checker-a: #f1f5f9;
   --checker-b: #e2e8f0;
 
@@ -41,7 +37,6 @@
   --text: #f1f5f9;
   --text-muted: #94a3b8;
 
-  /* Checkerboard (Dark) */
   --checker-a: #1a1f2b;
   --checker-b: #242a38;
 
@@ -75,7 +70,6 @@ img { max-width: 100%; display: block; }
 .verified-tick { color: var(--verified); }
 .max-w-md { max-width: 560px; }
 
-/* ===== SECTION: LOGO ===== */
 .brand-logo {
   display: inline-flex;
   align-items: center;
@@ -92,7 +86,6 @@ img { max-width: 100%; display: block; }
 }
 .logo-text span { color: var(--primary); }
 
-/* ===== SECTION: BUTTONS & INPUTS ===== */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -158,7 +151,33 @@ img { max-width: 100%; display: block; }
 .inline-form input { flex: 1; padding: 9px 12px; border-radius: 9px; border: 1.5px solid var(--border); background: var(--bg); outline: none; }
 .checkbox-row { display: flex; align-items: center; gap: 10px; font-size: 0.9rem; font-weight: 500; cursor: pointer; }
 
-/* ===== SECTION: ADMIN LOGIN SCREEN ===== */
+/* Password Input + Eye Icon */
+.password-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.password-input-wrap input {
+  width: 100%;
+  padding-right: 42px;
+}
+.password-eye-btn {
+  position: absolute;
+  right: 8px;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  transition: color 0.15s, background 0.15s;
+}
+.password-eye-btn:hover {
+  color: var(--primary);
+  background: var(--surface-2);
+}
+
 .admin-login-screen {
   min-height: 100dvh;
   display: flex;
@@ -180,11 +199,7 @@ img { max-width: 100%; display: block; }
 .login-brand { margin-bottom: 16px; }
 .admin-login-card h2 { font-size: 1.45rem; font-weight: 800; margin-bottom: 4px; }
 
-/* ===== SECTION: ADMIN APP SHELL ===== */
-.admin-app {
-  display: flex;
-  min-height: 100dvh;
-}
+.admin-app { display: flex; min-height: 100dvh; }
 
 .admin-sidebar {
   width: var(--sidebar-w);
@@ -288,7 +303,6 @@ img { max-width: 100%; display: block; }
 }
 .panel-card h3 { font-size: 1.02rem; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
 
-/* ===== SECTION: DASHBOARD STATS ===== */
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -324,7 +338,6 @@ img { max-width: 100%; display: block; }
 
 .quick-actions-row { display: flex; gap: 12px; flex-wrap: wrap; }
 
-/* ===== SECTION: UPLOAD STUDIO ===== */
 .studio-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
@@ -395,13 +408,7 @@ img { max-width: 100%; display: block; }
 .progress-bar-wrap { flex: 1; height: 9px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
 .progress-fill { height: 100%; width: 0%; background: var(--primary); transition: width 0.2s; }
 
-/* ===== SECTION: MANAGE & PENDING GRIDS ===== */
-.toolbar-card {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-bottom: 18px;
-}
+.toolbar-card { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
 .mini-search { flex: 1; min-width: 200px; }
 
 .admin-png-grid {
@@ -439,7 +446,6 @@ img { max-width: 100%; display: block; }
 .admin-png-actions { display: flex; gap: 8px; }
 .admin-png-actions .btn { flex: 1; }
 
-/* ===== SECTION: CATEGORY LIST ===== */
 .category-manage-list { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
 .cat-row {
   display: flex;
@@ -453,14 +459,9 @@ img { max-width: 100%; display: block; }
   font-size: 0.9rem;
 }
 
-.empty-state {
-  text-align: center;
-  padding: 50px 20px;
-  color: var(--text-muted);
-}
+.empty-state { text-align: center; padding: 50px 20px; color: var(--text-muted); }
 .empty-state i { font-size: 2.4rem; margin-bottom: 8px; color: var(--primary); }
 
-/* ===== SECTION: MODAL & TOAST ===== */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -506,7 +507,6 @@ img { max-width: 100%; display: block; }
 
 .show-mobile { display: none; }
 
-/* ===== SECTION: RESPONSIVE ===== */
 @media (max-width: 900px) {
   .studio-layout { grid-template-columns: 1fr; }
 }
