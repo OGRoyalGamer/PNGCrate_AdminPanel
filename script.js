@@ -35,7 +35,7 @@ const CLOUDINARY_CLOUD_NAME = "vqdrm0pq";
 const CLOUDINARY_UPLOAD_PRESET = "PNGCrate";
 
 // Official Admin Email (Exact match with your Firebase Auth user email)
-const ADMIN_EMAIL = "your-admin-email@gmail.com";
+const ADMIN_EMAIL = "mirzarehanbaig18122006@gmail.com";
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
