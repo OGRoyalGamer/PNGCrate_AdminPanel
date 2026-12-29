@@ -51,6 +51,11 @@
       </nav>
 
       <div class="topbar-right">
+        <!-- Mobile Menu Button (Only visible on Mobile) -->
+        <button type="button" id="adminMobileMenuBtn" class="admin-mobile-menu-btn" aria-label="Open menu">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+
         <button type="button" id="openUploadModalBtn" class="m-publish-btn">
           <i class="fa-solid fa-plus"></i> <span>Upload</span>
         </button>
@@ -83,6 +88,36 @@
       </nav>
     </div>
   </header>
+
+  <!-- ===== MOBILE MENU DRAWER (Same as Main Site) ===== -->
+  <div id="adminDrawerBackdrop" class="admin-drawer-backdrop hidden"></div>
+  <aside id="adminMobileDrawer" class="admin-mobile-drawer" aria-label="Mobile Navigation">
+    <div class="admin-drawer-head">
+      <div class="brand-logo">
+        <img src="PNGCrate.jpg" alt="PNGCrate Logo" class="logo-img" />
+        <span class="logo-text">PNG<span>Crate</span></span>
+      </div>
+      <button type="button" id="adminCloseDrawerBtn" class="icon-close-btn" aria-label="Close menu">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <nav class="admin-drawer-links">
+      <button type="button" class="drawer-tab-btn active" data-view="dashboard">
+        <i class="fa-solid fa-chart-pie"></i> Dashboard
+      </button>
+      <button type="button" class="drawer-tab-btn" data-view="inbox">
+        <i class="fa-regular fa-envelope"></i> Inbox
+      </button>
+      <button type="button" class="drawer-tab-btn" data-view="settings">
+        <i class="fa-solid fa-gear"></i> Settings
+      </button>
+      <div class="drawer-divider"></div>
+      <button type="button" class="drawer-tab-btn drawer-upload-btn" id="drawerUploadBtn">
+        <i class="fa-solid fa-plus"></i> Upload PNG
+      </button>
+    </nav>
+  </aside>
 
   <!-- ===== MAIN CONTENT ===== -->
   <main class="container app-main">
@@ -421,60 +456,82 @@
     </div>
   </div>
 
-  <!-- ===== UPLOAD PNG CARD MODAL ===== -->
+  <!-- ===== UPLOAD PNG MODAL (Landscape Modrinth Style on PC) ===== -->
   <div id="uploadCardModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-    <div class="modal-card modal-upload">
+    <div class="modal-card modal-upload-landscape">
       <div class="modal-head">
         <h3><i class="fa-solid fa-cloud-arrow-up" style="color:var(--primary);"></i> Upload PNG</h3>
         <button type="button" id="closeUploadModalBtn" class="icon-close-btn" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
       </div>
 
-      <form id="modalUploadForm" class="stack-form" style="margin-top:12px;">
-        <!-- <-- UPLOAD DROPZONE + CLICK TO CHOOSE FILE (PC + MOBILE) -->
-        <label for="mUploadFileInput" class="upload-preview-stage" id="modalDropZone" style="cursor:pointer;">
-          <input type="file" id="mUploadFileInput" accept="image/png,image/webp,image/jpeg" hidden />
-          <img id="modalUploadPreview" class="hidden" alt="PNG Preview" />
-          <div id="modalPreviewPlaceholder" class="preview-placeholder">
-            <i class="fa-solid fa-cloud-arrow-up"></i>
-            <span>Click or drag & drop a PNG here (or paste link below)</span>
-          </div>
-        </label>
-        <!-- END UPLOAD DROPZONE -->
+      <form id="modalUploadForm" class="upload-landscape-form">
+        <div class="upload-landscape-grid">
+          <!-- LEFT: LIVE PREVIEW / DRAG & DROP -->
+          <label for="mUploadFileInput" class="upload-preview-stage upload-preview-left" id="modalDropZone">
+            <input type="file" id="mUploadFileInput" accept="image/png,image/webp,image/jpeg" hidden />
+            <img id="modalUploadPreview" class="hidden" alt="PNG Preview" />
+            <div id="modalPreviewPlaceholder" class="preview-placeholder">
+              <i class="fa-solid fa-cloud-arrow-up"></i>
+              <strong>Click or drag & drop PNG</strong>
+              <span>or paste a direct link on the right</span>
+            </div>
+          </label>
 
-        <div class="form-group">
-          <label for="mUploadTitle">Title *</label>
-          <input type="text" id="mUploadTitle" required placeholder="e.g., Minecraft Golden Apple PNG" />
+          <!-- RIGHT: ALL DETAILS -->
+          <div class="upload-details-right">
+            <div class="form-group">
+              <label for="mUploadTitle">Title *</label>
+              <input type="text" id="mUploadTitle" required placeholder="e.g., Minecraft Golden Apple PNG" />
+            </div>
+
+            <div class="form-group">
+              <label for="mUploadDesc">Description</label>
+              <textarea id="mUploadDesc" class="no-resize" rows="3" placeholder="Write a short description..."></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="mUploadTagInput">Tags (Press Enter — no hashtags)</label>
+              <div class="yt-tags-wrap">
+                <div id="mUploadTagsList" class="yt-tags-list"></div>
+                <input type="text" id="mUploadTagInput" placeholder="Add tag and press Enter..." />
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="mUploadLicense">License</label>
+                <select id="mUploadLicense">
+                  <option value="Free for Creators">Free for Creators</option>
+                  <option value="CC0 / Public Domain">CC0 / Public Domain</option>
+                  <option value="Personal Use Only">Personal Use Only</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="mUploadCategory">Category</label>
+                <div class="category-select-row">
+                  <select id="mUploadCategory">
+                    <option value="Minecraft">Minecraft</option>
+                    <option value="Gaming">Gaming</option>
+                    <option value="UI Icons">UI Icons</option>
+                    <option value="General">General</option>
+                  </select>
+                  <button type="button" id="addNewCategoryBtn" class="btn-add-cat" title="Create new category">
+                    <i class="fa-solid fa-plus"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="mUploadUrl">Paste PNG Link *</label>
+              <input type="url" id="mUploadUrl" required placeholder="https://example.com/image.png" />
+            </div>
+          </div>
         </div>
 
-        <div class="form-group">
-          <label for="mUploadDesc">Description</label>
-          <textarea id="mUploadDesc" rows="2" placeholder="Write a short description..."></textarea>
-        </div>
-
-        <div class="form-group">
-          <label for="mUploadTagInput">Tags (Press Enter — no hashtags)</label>
-          <div class="yt-tags-wrap">
-            <div id="mUploadTagsList" class="yt-tags-list"></div>
-            <input type="text" id="mUploadTagInput" placeholder="Add tag and press Enter..." />
-          </div>
-        </div>
-
-        <div class="form-row-2">
-          <div class="form-group">
-            <label for="mUploadUrl">Paste PNG Link *</label>
-            <input type="url" id="mUploadUrl" required placeholder="https://example.com/image.png" />
-          </div>
-          <div class="form-group">
-            <label for="mUploadLicense">License</label>
-            <select id="mUploadLicense">
-              <option value="Free for Creators">Free for Creators</option>
-              <option value="CC0 / Public Domain">CC0 / Public Domain</option>
-              <option value="Personal Use Only">Personal Use Only</option>
-            </select>
-          </div>
-        </div>
-
-        <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">
+        <!-- BOTTOM: FULL-WIDTH LANDSCAPE UPLOAD BUTTON -->
+        <button type="submit" class="btn btn-primary btn-lg upload-submit-wide">
           <i class="fa-solid fa-cloud-arrow-up"></i> Upload PNG
         </button>
       </form>
