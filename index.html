@@ -38,7 +38,7 @@
         <span class="logo-text">PNG<span>Crate</span></span>
       </a>
 
-      <nav class="topbar-nav" aria-label="Admin Navigation">
+      <nav class="topbar-nav modrinth-nav-left" aria-label="Admin Navigation">
         <button type="button" class="tab-btn active" data-view="dashboard">
           <i class="fa-solid fa-chart-pie"></i> <span>Dashboard</span>
         </button>
@@ -48,9 +48,11 @@
         <button type="button" class="tab-btn" data-view="settings">
           <i class="fa-solid fa-gear"></i> <span>Settings</span>
         </button>
+      </nav>
 
-        <button type="button" id="openUploadModalBtn" class="btn-upload-anim">
-          <i class="fa-solid fa-cloud-arrow-up"></i> <span>Upload</span>
+      <div class="topbar-right">
+        <button type="button" id="openUploadModalBtn" class="m-publish-btn">
+          <i class="fa-solid fa-plus"></i> <span>Upload</span>
         </button>
 
         <div id="loggedOutActions">
@@ -58,8 +60,9 @@
         </div>
 
         <div id="loggedInActions" class="profile-wrap hidden">
-          <button type="button" id="profileAvatarBtn" class="profile-avatar-btn" aria-label="Open Admin Profile">
+          <button type="button" id="profileAvatarBtn" class="profile-avatar-btn m-profile-trigger" aria-label="Open Admin Profile">
             <img id="navUserAvatar" src="https://api.dicebear.com/9.x/initials/svg?seed=A" alt="Admin" />
+            <i class="fa-solid fa-chevron-down pfp-caret"></i>
           </button>
 
           <div id="profileHoverCard" class="profile-hover-card" aria-hidden="true">
@@ -246,37 +249,66 @@
             </form>
           </div>
 
-          <!-- 2. Account and Security (Modrinth Exact Copy) -->
+          <!-- 2. Account and Security (Exact Modrinth Layout — PC + Mobile) -->
           <div id="mstab-security" class="panel-card m-panel hidden">
             <h2>Account security</h2>
 
-            <div class="security-row">
-              <div class="security-info">
+            <div class="modrinth-sec-row">
+              <div class="modrinth-sec-info">
                 <strong>Email</strong>
-                <p id="setAdminEmailReadonly" class="sec-desc">Loading...</p>
-                <p class="sec-sub">Changes the email associated with your account via verification link.</p>
-                <div class="inline-action-row" style="margin-top:10px;">
+                <p class="sec-sub">Changes the email associated with your account.</p>
+                <p id="setAdminEmailReadonly" class="sec-desc" style="margin-top:4px;">Loading...</p>
+                <div id="changeEmailBox" class="inline-action-row hidden" style="margin-top:10px;">
                   <input type="email" id="setNewEmail" placeholder="Enter new email address..." />
+                  <button type="button" id="btnConfirmChangeEmail" class="btn btn-primary btn-sm">Send link</button>
                 </div>
               </div>
-              <button type="button" id="btnChangeEmail" class="btn btn-green-soft btn-sm">
+              <button type="button" id="btnChangeEmail" class="m-pill-btn">
                 <i class="fa-regular fa-pen-to-square"></i> Change email
               </button>
             </div>
 
-            <div class="settings-hr"></div>
-
-            <div class="security-row">
-              <div class="security-info">
+            <div class="modrinth-sec-row">
+              <div class="modrinth-sec-info">
                 <strong>Password</strong>
-                <p class="sec-desc" style="letter-spacing:2px; font-weight:700;">••••••••</p>
-                <p class="sec-sub">Set a new password for your account (min 6 characters).</p>
-                <div class="inline-action-row" style="margin-top:10px;">
-                  <input type="password" id="setNewPassword" placeholder="Enter new password..." />
+                <p class="sec-sub">Set a permanent password to login to your account.</p>
+                <div id="changePassBox" class="inline-action-row hidden" style="margin-top:10px;">
+                  <input type="password" id="setNewPassword" placeholder="New password (min 6 chars)..." />
+                  <button type="button" id="btnConfirmChangePassword" class="btn btn-primary btn-sm">Save</button>
                 </div>
               </div>
-              <button type="button" id="btnChangePassword" class="btn btn-green-soft btn-sm">
+              <button type="button" id="btnChangePassword" class="m-pill-btn">
                 <i class="fa-solid fa-key"></i> Change password
+              </button>
+            </div>
+
+            <div class="modrinth-sec-row">
+              <div class="modrinth-sec-info">
+                <strong>Two-factor authentication</strong>
+                <p class="sec-sub">Add an additional layer of security to your account during login.</p>
+              </div>
+              <button type="button" class="m-pill-btn" onclick="alert('Enable 2FA from your Google / Firebase Console.')">
+                <i class="fa-solid fa-plus"></i> Setup 2FA
+              </button>
+            </div>
+
+            <div class="modrinth-sec-row">
+              <div class="modrinth-sec-info">
+                <strong>Manage authentication providers</strong>
+                <p class="sec-sub">Manage sign-on methods including Email & Google.</p>
+              </div>
+              <button type="button" class="m-pill-btn" onclick="alert('Managed via Firebase Authentication.')">
+                <i class="fa-solid fa-gear"></i> Manage providers
+              </button>
+            </div>
+
+            <div class="modrinth-sec-row" style="border-bottom:none; padding-bottom:4px;">
+              <div class="modrinth-sec-info">
+                <strong>Manage passkeys</strong>
+                <p class="sec-sub">Manage your registered passkeys, or add a new one.</p>
+              </div>
+              <button type="button" class="m-pill-btn" onclick="alert('Passkeys coming soon.')">
+                <i class="fa-solid fa-user-lock"></i> Manage passkeys
               </button>
             </div>
           </div>
@@ -398,13 +430,16 @@
       </div>
 
       <form id="modalUploadForm" class="stack-form" style="margin-top:12px;">
-        <div class="upload-preview-stage">
+        <!-- <-- UPLOAD DROPZONE + CLICK TO CHOOSE FILE (PC + MOBILE) -->
+        <label for="mUploadFileInput" class="upload-preview-stage" id="modalDropZone" style="cursor:pointer;">
+          <input type="file" id="mUploadFileInput" accept="image/png,image/webp,image/jpeg" hidden />
           <img id="modalUploadPreview" class="hidden" alt="PNG Preview" />
           <div id="modalPreviewPlaceholder" class="preview-placeholder">
-            <i class="fa-regular fa-image"></i>
-            <span>Paste a PNG link below to preview</span>
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            <span>Click or drag & drop a PNG here (or paste link below)</span>
           </div>
-        </div>
+        </label>
+        <!-- END UPLOAD DROPZONE -->
 
         <div class="form-group">
           <label for="mUploadTitle">Title *</label>
