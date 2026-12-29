@@ -420,10 +420,43 @@ function initEvents() {
     }
   });
 
-  // Top Bar Tabs
-  document.querySelectorAll(".tab-btn[data-view]").forEach((btn) => {
-    btn.addEventListener("click", () => showView(btn.dataset.view));
+  // Mobile Drawer Controls
+  function openAdminDrawer() {
+    document.body.classList.add("drawer-open");
+    $("adminDrawerBackdrop")?.classList.remove("hidden");
+    requestAnimationFrame(() => {
+      $("adminDrawerBackdrop")?.classList.add("open");
+      $("adminMobileDrawer")?.classList.add("open");
+    });
+  }
+  function closeAdminDrawer() {
+    document.body.classList.remove("drawer-open");
+    $("adminDrawerBackdrop")?.classList.remove("open");
+    $("adminMobileDrawer")?.classList.remove("open");
+    setTimeout(() => $("adminDrawerBackdrop")?.classList.add("hidden"), 280);
+  }
+
+  $("adminMobileMenuBtn")?.addEventListener("click", openAdminDrawer);
+  $("adminCloseDrawerBtn")?.addEventListener("click", closeAdminDrawer);
+  $("adminDrawerBackdrop")?.addEventListener("click", closeAdminDrawer);
+
+  // Top Bar Tabs + Mobile Drawer Tabs
+  document.querySelectorAll(".tab-btn[data-view], .drawer-tab-btn[data-view]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      showView(btn.dataset.view);
+      document.querySelectorAll(".drawer-tab-btn[data-view]").forEach((d) => {
+        d.classList.toggle("active", d.dataset.view === btn.dataset.view);
+      });
+      closeAdminDrawer();
+    });
   });
+
+  $("drawerUploadBtn")?.addEventListener("click", () => {
+    closeAdminDrawer();
+    if (!requireLogin()) return;
+    $("uploadCardModal")?.classList.remove("hidden");
+  });
+
   $("brandLogo")?.addEventListener("click", (e) => {
     e.preventDefault();
     showView("dashboard");
@@ -533,6 +566,23 @@ function initEvents() {
     }
   });
 
+  // Create New Category (+ button)
+  $("addNewCategoryBtn")?.addEventListener("click", () => {
+    const newCat = prompt("Enter new category name:")?.trim();
+    if (!newCat) return;
+    const sel = $("mUploadCategory");
+    if (!sel) return;
+    const exists = Array.from(sel.options).some((o) => o.value.toLowerCase() === newCat.toLowerCase());
+    if (!exists) {
+      const opt = document.createElement("option");
+      opt.value = newCat;
+      opt.textContent = newCat;
+      sel.appendChild(opt);
+    }
+    sel.value = newCat;
+    showToast(`Category "${newCat}" selected!`);
+  });
+
   $("modalUploadForm")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (!requireLogin()) return;
@@ -542,7 +592,7 @@ function initEvents() {
         title,
         slug: `${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${Date.now().toString().slice(-4)}`,
         imageUrl: $("mUploadUrl").value.trim(),
-        category: "General",
+        category: $("mUploadCategory")?.value || "General",
         license: $("mUploadLicense").value,
         description: $("mUploadDesc").value.trim(),
         tags: state.modalTags,
