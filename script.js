@@ -482,6 +482,45 @@ function initEvents() {
     }
   });
 
+  // <-- UPLOAD MODAL FILE PICKER + DRAG & DROP (PC + MOBILE) -->
+  async function handleModalPngFile(file) {
+    if (!file || !file.type.startsWith("image/")) {
+      return showToast("Please select a valid image file.", "error");
+    }
+    try {
+      showToast("Uploading image to Cloudinary...");
+      const url = await uploadToCloudinary(file);
+      $("mUploadUrl").value = url;
+      $("modalUploadPreview").src = url;
+      $("modalUploadPreview").classList.remove("hidden");
+      $("modalPreviewPlaceholder").classList.add("hidden");
+      showToast("Image ready! Now click Upload PNG.");
+    } catch (err) {
+      showToast(err.message, "error");
+    }
+  }
+
+  $("mUploadFileInput")?.addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    if (file) handleModalPngFile(file);
+  });
+
+  const dropZone = $("modalDropZone");
+  dropZone?.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    dropZone.style.borderColor = "var(--primary)";
+  });
+  dropZone?.addEventListener("dragleave", () => {
+    dropZone.style.borderColor = "var(--border)";
+  });
+  dropZone?.addEventListener("drop", (e) => {
+    e.preventDefault();
+    dropZone.style.borderColor = "var(--border)";
+    const file = e.dataTransfer?.files?.[0];
+    if (file) handleModalPngFile(file);
+  });
+  // END UPLOAD MODAL FILE PICKER
+
   $("mUploadTagInput")?.addEventListener("keydown", (e) => {
     if (e.key === "Enter" || e.key === ",") {
       e.preventDefault();
@@ -627,27 +666,37 @@ function initEvents() {
     }
   });
 
-  // Change Email & Password
-  $("btnChangeEmail")?.addEventListener("click", async () => {
+  // Change Email & Password (Modrinth toggle boxes)
+  $("btnChangeEmail")?.addEventListener("click", () => {
+    if (!requireLogin()) return;
+    $("changeEmailBox")?.classList.toggle("hidden");
+  });
+  $("btnConfirmChangeEmail")?.addEventListener("click", async () => {
     if (!requireLogin()) return;
     const newEmail = $("setNewEmail").value.trim();
     if (!newEmail) return showToast("Enter a new email.", "error");
     try {
       await verifyBeforeUpdateEmail(state.user, newEmail);
       $("setNewEmail").value = "";
-      showToast("Verification link sent to your new email! Check inbox to confirm.");
+      $("changeEmailBox")?.classList.add("hidden");
+      showToast("Verification link sent to your new email!");
     } catch (err) {
       showToast(err.message, "error");
     }
   });
 
-  $("btnChangePassword")?.addEventListener("click", async () => {
+  $("btnChangePassword")?.addEventListener("click", () => {
+    if (!requireLogin()) return;
+    $("changePassBox")?.classList.toggle("hidden");
+  });
+  $("btnConfirmChangePassword")?.addEventListener("click", async () => {
     if (!requireLogin()) return;
     const newPass = $("setNewPassword").value;
     if (newPass.length < 6) return showToast("Password must be at least 6 characters.", "error");
     try {
       await updatePassword(state.user, newPass);
       $("setNewPassword").value = "";
+      $("changePassBox")?.classList.add("hidden");
       showToast("Password updated!");
     } catch (err) {
       showToast(err.message, "error");
