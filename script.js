@@ -657,10 +657,12 @@ function initEvents() {
         downloads: 0,
         likes: 0,
         fileSize: 0,
-        uploaderId: state.user.uid,
-        uploaderName: state.userDoc?.name || "Admin",
-        uploaderUsername: state.userDoc?.username || "admin",
-        uploaderAvatar: state.userDoc?.avatar || "",
+        uploaderId: "admin",
+        uploaderName: "PNGCrate Official",
+        uploaderUsername: "admin",
+        uploaderAvatar: "PNGCrate.jpg",
+        uploaderVerified: true,
+        isAdminUpload: true,
         createdAt: serverTimestamp()
       });
       state.modalTags = [];
