@@ -107,6 +107,7 @@ button { cursor: pointer; border: none; background: none; outline: none; }
   display: flex;
   align-items: center;
   gap: 22px;
+  margin-left: auto;
 }
 .tab-btn {
   display: inline-flex;
@@ -125,7 +126,7 @@ button { cursor: pointer; border: none; background: none; outline: none; }
 .tab-btn.active { color: var(--primary); }
 
 .topbar-right {
-  margin-left: auto;
+  margin-left: 16px;
   display: flex;
   align-items: center;
   gap: 16px;
@@ -343,42 +344,68 @@ button { cursor: pointer; border: none; background: none; outline: none; }
 .png-card-body { padding: 10px; }
 .png-card-title { font-size: 0.88rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
+/* ===== MODRINTH 3-DOTS MENU + PRESS ANIMATION ===== */
 .card-menu-wrap { position: absolute; top: 8px; right: 8px; z-index: 10; }
 .card-dots-btn {
-  width: 30px;
-  height: 30px;
-  border-radius: 6px;
-  background: rgba(15, 23, 42, 0.72);
-  color: #fff;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: rgba(22, 24, 28, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #e6edf3;
   display: grid;
   place-items: center;
-  font-size: 0.9rem;
+  font-size: 0.92rem;
+  backdrop-filter: blur(6px);
+  transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease;
 }
+.card-dots-btn:hover {
+  background: var(--surface);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.card-dots-btn:active { transform: scale(0.9); }
+
 .card-dots-menu {
   position: absolute;
-  top: calc(100% + 4px);
+  top: calc(100% + 6px);
   right: 0;
-  width: 120px;
+  width: 138px;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 12px;
   box-shadow: var(--shadow-md);
-  padding: 4px;
-  z-index: 25;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 30;
 }
 .card-dots-menu button {
   width: 100%;
   text-align: left;
-  padding: 7px 10px;
-  border-radius: 5px;
-  font-size: 0.84rem;
+  padding: 9px 11px;
+  border-radius: 8px;
+  font-size: 0.86rem;
   font-weight: 600;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
+  transition: background 0.14s ease, color 0.14s ease, transform 0.12s ease;
 }
-.card-dots-menu button:hover { background: var(--surface-2); }
+.card-dots-menu button:active { transform: scale(0.94); }
+.card-dots-menu button.edit-btn:hover {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
 .card-dots-menu button.del-btn { color: var(--danger); }
+.card-dots-menu button.del-btn:hover { background: rgba(239, 68, 68, 0.14); }
+
+/* Modrinth Button Click Press Animation */
+.m-press-anim {
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background 0.16s ease;
+}
+.m-press-anim:active { transform: scale(0.93); }
 
 /* Profile Page */
 .profile-header-card {
@@ -948,8 +975,8 @@ body.drawer-open { overflow: hidden; touch-action: none; }
   }
 
   /* <-- 2. Hide inline tabs on Mobile, show Hamburger Menu --> */
-  .modrinth-nav-left {
-    display: none;
+  .topbar-right {
+    margin-left: auto;
   }
   .admin-mobile-menu-btn {
     display: inline-flex;
@@ -1018,3 +1045,266 @@ body.drawer-open { overflow: hidden; touch-action: none; }
   .png-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 /* END MOBILE ONLY */
+
+/* ===== MODRINTH PROFILE DROPDOWN MENU ===== */
+.m-profile-dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 230px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-md);
+  padding: 8px;
+  z-index: 350;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.mpd-user-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+}
+.mpd-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+.mpd-user-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.mpd-user-meta strong {
+  font-size: 0.9rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mpd-user-meta span {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+.mpd-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 4px 6px;
+}
+.mpd-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text);
+  text-align: left;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+.mpd-item i { width: 16px; text-align: center; color: var(--text-muted); }
+.mpd-item:hover { background: var(--surface-2); color: var(--primary); }
+.mpd-item:hover i { color: var(--primary); }
+.mpd-item.mpd-danger { color: var(--danger); }
+.mpd-item.mpd-danger i { color: var(--danger); }
+.mpd-item.mpd-danger:hover { background: rgba(239, 68, 68, 0.12); color: var(--danger); }
+
+/* ===== MODRINTH PROFILE HEADER ===== */
+.modrinth-profile-header {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 22px 0;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.mp-avatar {
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 2px solid var(--border);
+}
+.mp-info {
+  flex: 1;
+  min-width: 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.mp-info h1 { font-size: 1.7rem; font-weight: 800; line-height: 1.2; }
+.mp-bio { font-size: 0.94rem; color: var(--text-muted); }
+.mp-stats-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+.mp-stats-row strong { color: var(--text); }
+.mp-stats-row i { margin-right: 4px; }
+.mp-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+/* ===== SETTINGS > PROFILE COMPACT MODRINTH INPUT WIDTHS ===== */
+#mstab-profile .form-group input,
+#mstab-profile .form-group textarea {
+  max-width: 460px;
+  width: 100%;
+}
+#mstab-profile .form-group textarea {
+  resize: none;
+}
+
+@media (max-width: 780px) {
+  .modrinth-profile-header {
+    gap: 14px;
+    padding: 16px 0;
+  }
+  .mp-avatar { width: 72px; height: 72px; }
+  .mp-actions { margin-left: 0; width: 100%; }
+  #mstab-profile .form-group input,
+  #mstab-profile .form-group textarea {
+    max-width: 100%;
+  }
+}
+
+/* ===== BACK TO TOP ARROW (Modrinth Dark Slate, Not Green) ===== */
+.back-to-top-btn {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #1e2126;
+  color: #e6edf3;
+  border: 1.5px solid #2f343d;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  display: grid;
+  place-items: center;
+  font-size: 1rem;
+  z-index: 400;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(14px);
+  transition: opacity 0.22s ease, visibility 0.22s ease, transform 0.22s ease, background 0.16s ease, border-color 0.16s ease;
+}
+.back-to-top-btn.show {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+.back-to-top-btn:hover {
+  background: #262a31;
+  border-color: #4b5563;
+  transform: translateY(-2px);
+}
+.back-to-top-btn:active {
+  transform: scale(0.92);
+}
+@media (max-width: 780px) {
+  .back-to-top-btn {
+    right: 16px;
+    bottom: 18px;
+    width: 42px;
+    height: 42px;
+  }
+}
+
+/* ===== DASHBOARD MODRINTH-STYLE DROPDOWN ===== */
+.dashboard-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.m-sort-dropdown-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 6px 12px 6px 14px;
+  transition: border-color 0.16s ease;
+}
+.m-sort-dropdown-wrap:hover,
+.m-sort-dropdown-wrap:focus-within {
+  border-color: var(--primary);
+}
+.m-sort-prefix {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.m-select-box {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.m-select-box select {
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 700;
+  padding: 2px 24px 2px 2px;
+  cursor: pointer;
+}
+.m-select-box select option {
+  background: var(--surface);
+  color: var(--text);
+}
+.m-select-arrow {
+  position: absolute;
+  right: 2px;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+@media (max-width: 780px) {
+  .dashboard-header-row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .m-sort-dropdown-wrap {
+    width: 100%;
+    justify-content: space-between;
+    padding: 9px 14px;
+  }
+  .m-select-box {
+    flex: 1;
+    justify-content: flex-end;
+  }
+  .m-select-box select {
+    text-align: right;
+  }
+}
+
+/* ===== CUSTOM DELETE CONFIRM MODAL ===== */
+.delete-confirm-card {
+  max-width: 420px;
+  border-radius: 16px;
+}
