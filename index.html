@@ -70,19 +70,36 @@
             <i class="fa-solid fa-chevron-down pfp-caret"></i>
           </button>
 
-          <div id="profileHoverCard" class="profile-hover-card" aria-hidden="true">
-            <img id="hoverAvatar" src="https://api.dicebear.com/9.x/initials/svg?seed=A" alt="Admin" class="hover-avatar" />
-            <div id="hoverName" class="hover-name">Admin</div>
-            <div class="hover-stats">
-              <div class="hover-stat-col">
-                <span class="hover-stat-label">Followers</span>
-                <strong id="hoverFollowers" class="hover-stat-value">0</strong>
-              </div>
-              <div class="hover-stat-col">
-                <span class="hover-stat-label">Uploads</span>
-                <strong id="hoverUploads" class="hover-stat-value">0</strong>
+          <!-- Modrinth-Style Profile Dropdown Menu -->
+          <div id="profileDropdownMenu" class="m-profile-dropdown hidden" aria-hidden="true">
+            <div class="mpd-user-head">
+              <img id="hoverAvatar" src="https://api.dicebear.com/9.x/initials/svg?seed=A" alt="Admin" class="mpd-avatar" />
+              <div class="mpd-user-meta">
+                <strong id="hoverName">Admin</strong>
+                <span><b id="hoverUploads">0</b> PNGs • <b id="hoverFollowers">0</b> followers</span>
               </div>
             </div>
+            <div class="mpd-divider"></div>
+            <button type="button" class="mpd-item" data-dropdown-view="profile">
+              <i class="fa-regular fa-user"></i> Profile
+            </button>
+            <button type="button" class="mpd-item" data-dropdown-view="settings">
+              <i class="fa-solid fa-gear"></i> Settings
+            </button>
+            <div class="mpd-divider"></div>
+            <button type="button" class="mpd-item" data-dropdown-view="dashboard">
+              <i class="fa-solid fa-chart-pie"></i> Dashboard
+            </button>
+            <button type="button" class="mpd-item" data-dropdown-view="inbox">
+              <i class="fa-regular fa-envelope"></i> Inbox
+            </button>
+            <button type="button" class="mpd-item" id="mpdUploadBtn">
+              <i class="fa-solid fa-cloud-arrow-up"></i> Upload PNG
+            </button>
+            <div class="mpd-divider"></div>
+            <button type="button" class="mpd-item mpd-danger" id="mpdLogoutBtn">
+              <i class="fa-solid fa-right-from-bracket"></i> Log out
+            </button>
           </div>
         </div>
       </nav>
@@ -124,9 +141,26 @@
 
     <!-- ===== VIEW 1: DASHBOARD ===== -->
     <section id="view-dashboard" class="page-view active">
-      <div class="view-header">
-        <h1>Dashboard</h1>
-        <p>Overview of your PNGCrate platform</p>
+      <div class="view-header dashboard-header-row">
+        <div>
+          <h1>Dashboard</h1>
+          <p>Overview of your PNGCrate platform</p>
+        </div>
+
+        <!-- Modrinth-style Timeframe Dropdown -->
+        <div class="m-sort-dropdown-wrap">
+          <span class="m-sort-prefix">Range:</span>
+          <div class="m-select-box">
+            <select id="dashboardRangeSelect" aria-label="Filter dashboard data by time range">
+              <option value="lifetime">Lifetime</option>
+              <option value="7">7 days</option>
+              <option value="28">28 days</option>
+              <option value="90">90 days</option>
+              <option value="365">365 days</option>
+            </select>
+            <i class="fa-solid fa-chevron-down m-select-arrow"></i>
+          </div>
+        </div>
       </div>
 
       <div class="stats-grid">
@@ -202,15 +236,27 @@
 
     <!-- ===== VIEW 3: ADMIN PROFILE (Uploaded PNGs + 3-Dots Edit/Delete) ===== -->
     <section id="view-profile" class="page-view">
-      <div class="profile-header-card">
-        <img id="profilePageAvatar" src="https://api.dicebear.com/9.x/initials/svg?seed=A" alt="Admin" class="profile-lg-avatar" />
-        <div class="profile-meta">
+      <div class="modrinth-profile-header">
+        <img id="profilePageAvatar" src="https://api.dicebear.com/9.x/initials/svg?seed=A" alt="Admin" class="mp-avatar" />
+        <div class="mp-info">
           <h1 id="profilePageName">Admin</h1>
-          <p id="profilePageUsername" class="profile-handle">@admin</p>
+          <p id="profilePageBio" class="mp-bio">PNGCrate Admin</p>
+          <div class="mp-stats-row">
+            <span><i class="fa-regular fa-image"></i> <strong id="mpStatPngs">0</strong> PNGs</span>
+            <span>•</span>
+            <span><i class="fa-solid fa-download"></i> <strong id="mpStatDownloads">0</strong> downloads</span>
+            <span>•</span>
+            <span id="profilePageUsername" class="mp-handle">@admin</span>
+          </div>
         </div>
-        <button type="button" id="profileLogoutBtn" class="btn btn-danger btn-sm" style="margin-left:auto;">
-          <i class="fa-solid fa-right-from-bracket"></i> Logout
-        </button>
+        <div class="mp-actions">
+          <button type="button" id="mpEditProfileBtn" class="m-pill-btn">
+            <i class="fa-regular fa-pen-to-square"></i> Edit
+          </button>
+          <button type="button" id="profileLogoutBtn" class="btn btn-danger btn-sm">
+            <i class="fa-solid fa-right-from-bracket"></i> Logout
+          </button>
+        </div>
       </div>
 
       <h2 class="section-title">Uploaded PNGs (<span id="profileUploadsCount">0</span>)</h2>
@@ -430,27 +476,72 @@
     </div>
   </div>
 
-  <!-- ===== EDIT PNG MODAL ===== -->
+  <!-- ===== EDIT PNG MODAL (Modrinth Landscape Style) ===== -->
   <div id="editPngModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-    <div class="modal-card">
-      <h3>Edit PNG</h3>
-      <form id="editPngForm" class="stack-form" style="margin-top:14px;">
+    <div class="modal-card modal-upload-landscape">
+      <div class="modal-head">
+        <h3><i class="fa-regular fa-pen-to-square" style="color:var(--primary);"></i> Edit PNG</h3>
+        <button type="button" id="editCloseXBtn" class="icon-close-btn m-press-anim" aria-label="Close">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="editPngForm" class="upload-landscape-form">
         <input type="hidden" id="editPngId" />
-        <div class="form-group">
-          <label for="editPngTitle">Title</label>
-          <input type="text" id="editPngTitle" required />
+
+        <div class="upload-landscape-grid">
+          <!-- LEFT: LIVE PREVIEW -->
+          <div class="upload-preview-stage upload-preview-left" style="cursor:default;">
+            <img id="editPngPreview" alt="PNG Preview" />
+          </div>
+
+          <!-- RIGHT: PRE-FILLED DETAILS -->
+          <div class="upload-details-right">
+            <div class="form-group">
+              <label for="editPngTitle">Title *</label>
+              <input type="text" id="editPngTitle" required />
+            </div>
+
+            <div class="form-group">
+              <label for="editPngDesc">Description</label>
+              <textarea id="editPngDesc" class="no-resize" rows="3"></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="editPngTagInput">Tags (Press Enter — no hashtags)</label>
+              <div class="yt-tags-wrap">
+                <div id="editPngTagsList" class="yt-tags-list"></div>
+                <input type="text" id="editPngTagInput" placeholder="Add tag and press Enter..." />
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="editPngLicense">License</label>
+                <select id="editPngLicense">
+                  <option value="Free for Creators">Free for Creators</option>
+                  <option value="CC0 / Public Domain">CC0 / Public Domain</option>
+                  <option value="Personal Use Only">Personal Use Only</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="editPngCategory">Category</label>
+                <input type="text" id="editPngCategory" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="editPngUrl">PNG Link *</label>
+              <input type="url" id="editPngUrl" required />
+            </div>
+          </div>
         </div>
-        <div class="form-group">
-          <label for="editPngCategory">Category</label>
-          <input type="text" id="editPngCategory" required />
-        </div>
-        <div class="form-group">
-          <label for="editPngDesc">Description</label>
-          <textarea id="editPngDesc" rows="3"></textarea>
-        </div>
-        <div class="modal-actions">
-          <button type="button" id="editCancelBtn" class="btn btn-ghost">Cancel</button>
-          <button type="submit" class="btn btn-primary">Save Changes</button>
+
+        <div class="modal-actions" style="margin-top:4px;">
+          <button type="button" id="editCancelBtn" class="btn btn-ghost m-press-anim">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-lg m-press-anim" style="flex:1;">
+            <i class="fa-solid fa-check"></i> Update PNG
+          </button>
         </div>
       </form>
     </div>
@@ -537,6 +628,32 @@
       </form>
     </div>
   </div>
+
+  <!-- ===== CUSTOM DELETE CONFIRMATION MODAL (No Browser Popup) ===== -->
+  <div id="deleteConfirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card delete-confirm-card">
+      <div class="modal-head">
+        <h3 style="color:var(--danger);"><i class="fa-regular fa-trash-can"></i> Delete PNG</h3>
+        <button type="button" id="delCloseXBtn" class="icon-close-btn m-press-anim" aria-label="Close">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <p id="deleteConfirmText" style="color:var(--text-muted); font-size:0.94rem; margin:14px 0 20px;">
+        Are you sure you want to delete this PNG? This action cannot be undone.
+      </p>
+      <div class="modal-actions">
+        <button type="button" id="delCancelBtn" class="btn btn-ghost m-press-anim">Cancel</button>
+        <button type="button" id="delConfirmBtn" class="btn btn-danger m-press-anim">
+          <i class="fa-regular fa-trash-can"></i> Delete
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== BACK TO TOP ARROW (Modrinth Dark Slate) ===== -->
+  <button type="button" id="backToTopBtn" class="back-to-top-btn" aria-label="Back to top" title="Back to top">
+    <i class="fa-solid fa-arrow-up"></i>
+  </button>
 
   <!-- TOAST -->
   <div id="toastContainer" class="toast-container"></div>
