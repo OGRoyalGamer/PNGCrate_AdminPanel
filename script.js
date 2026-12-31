@@ -4,7 +4,7 @@ import {
   signOut, updateProfile, verifyBeforeUpdateEmail, updatePassword
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
-  getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, serverTimestamp
+  getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, increment, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -27,6 +27,7 @@ const $ = (id) => document.getElementById(id);
 
 const state = { user: null, userDoc: null, pngs: [], users: [], modalTags: [], editTags: [] };
 let pendingDeletePng = null;
+let pendingUploadFileSize = 0;
 
 function showToast(msg, type = "success") {
   const wrap = $("toastContainer");
@@ -37,11 +38,11 @@ function showToast(msg, type = "success") {
 
 function escapeHtml(s = "") {
   return String(s).replace(/[&<>"']/g, (m) => ({
-    "&": "&",
-    "<": "<",
-    ">": ">",
-    '"': "",
-    "": ""
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
   }[m]));
 }
 
@@ -287,15 +288,68 @@ async function loadData() {
       $("inboxUsersEmpty")?.classList.toggle("hidden", state.users.length > 0);
     }
 
-    // Settings Storage Progress Bar (1 GB quota reference)
-    const totalBytes = state.pngs.reduce((s, p) => s + (Number(p.fileSize) || 0), 0);
+    // Settings Multi-Color Segmented Storage Bar (Real-time 1 GB quota + 80%/95% alerts)
+    const pngsBytes = state.pngs.reduce((s, p) => s + (Number(p.fileSize) || 0), 0);
+
+    // Extra tracked categories (Guide images, Avatars/Banners, Biography text)
+    let guidesBytes = 0;
+    let avatarsBytes = 0;
+    let bioBytes = 0;
+
+    // Biography / Description text ka exact UTF-8 byte size calculate karo
+    const textEncoder = new TextEncoder();
+    state.pngs.forEach((p) => {
+      const txt = `${p.title || ""}${p.description || ""}${p.biography || ""}${(p.tags || []).join(",")}`;
+      bioBytes += textEncoder.encode(txt).length;
+      if (p.guideImageSize) guidesBytes += Number(p.guideImageSize) || 0;
+    });
+    // Users ke profile avatars ka optional estimate/size agar saved ho
+    state.users.forEach((u) => {
+      if (u.avatarSize) avatarsBytes += Number(u.avatarSize) || 0;
+    });
+
+    const totalBytes = pngsBytes + guidesBytes + avatarsBytes + bioBytes;
     const limit = 1024 * 1024 * 1024; // 1 GB
-    const pct = Math.min(100, (totalBytes / limit) * 100);
+
+    await setDoc(doc(db, "settings", "storageStats"), {
+      totalBytes,
+      pngsBytes,
+      guidesBytes,
+      avatarsBytes,
+      bioBytes,
+      updatedAt: serverTimestamp()
+    }, { merge: true }).catch(() => {});
+
+    const pctTotal = Math.min(100, (totalBytes / limit) * 100);
+    const toPct = (bytes) => (bytes > 0 ? Math.max((bytes / limit) * 100, 1.2) : 0);
+
     if ($("storageStatsText")) {
-      $("storageStatsText").textContent = `${formatBytes(totalBytes)} / 1 GB (${pct.toFixed(2)}%)`;
+      $("storageStatsText").textContent = `${formatBytes(totalBytes)} / 1 GB (${pctTotal.toFixed(2)}%)`;
     }
-    if ($("storageBarFill")) {
-      $("storageBarFill").style.width = `${Math.max(pct, totalBytes > 0 ? 1 : 0)}%`;
+    if ($("segPngs")) $("segPngs").style.width = `${toPct(pngsBytes)}%`;
+    if ($("segGuides")) $("segGuides").style.width = `${toPct(guidesBytes)}%`;
+    if ($("segAvatars")) $("segAvatars").style.width = `${toPct(avatarsBytes)}%`;
+    if ($("segBio")) $("segBio").style.width = `${toPct(bioBytes)}%`;
+
+    if ($("legPngsSize")) $("legPngsSize").textContent = formatBytes(pngsBytes);
+    if ($("legGuidesSize")) $("legGuidesSize").textContent = formatBytes(guidesBytes);
+    if ($("legAvatarsSize")) $("legAvatarsSize").textContent = formatBytes(avatarsBytes);
+    if ($("legBioSize")) $("legBioSize").textContent = formatBytes(bioBytes);
+
+    // 80% / 95% Warning Alerts
+    const alertEl = $("storageAlertBanner");
+    const alertText = $("storageAlertText");
+    if (alertEl && alertText) {
+      alertEl.classList.remove("hidden", "warn", "critical");
+      if (pctTotal >= 95) {
+        alertEl.classList.add("critical");
+        alertText.textContent = `Critical: Storage ${pctTotal.toFixed(1)}% full! Clean up unused files or upgrade your plan immediately.`;
+      } else if (pctTotal >= 80) {
+        alertEl.classList.add("warn");
+        alertText.textContent = `Warning: Storage ${pctTotal.toFixed(1)}% used. Consider optimizing assets before reaching 1 GB.`;
+      } else {
+        alertEl.classList.add("hidden");
+      }
     }
   } catch (err) {
     showToast("Could not load data.", "error");
@@ -579,6 +633,7 @@ function initEvents() {
     }
     try {
       showToast("Uploading image to Cloudinary...");
+      pendingUploadFileSize = Number(file.size) || 0;
       const url = await uploadToCloudinary(file);
       $("mUploadUrl").value = url;
       $("modalUploadPreview").src = url;
@@ -656,7 +711,7 @@ function initEvents() {
         status: "approved",
         downloads: 0,
         likes: 0,
-        fileSize: 0,
+        fileSize: pendingUploadFileSize || 0,
         uploaderId: "admin",
         uploaderName: "PNGCrate Official",
         uploaderUsername: "admin",
@@ -665,6 +720,14 @@ function initEvents() {
         isAdminUpload: true,
         createdAt: serverTimestamp()
       });
+      if (pendingUploadFileSize > 0) {
+        await setDoc(doc(db, "settings", "storageStats"), {
+          totalBytes: increment(pendingUploadFileSize),
+          pngsBytes: increment(pendingUploadFileSize),
+          updatedAt: serverTimestamp()
+        }, { merge: true }).catch(() => {});
+      }
+      pendingUploadFileSize = 0;
       state.modalTags = [];
       renderModalTags();
       $("modalUploadForm").reset();
@@ -719,6 +782,14 @@ function initEvents() {
     const target = pendingDeletePng;
     try {
       await deleteDoc(doc(db, "pngs", target.id));
+      const deletedBytes = Number(target.fileSize) || 0;
+      if (deletedBytes > 0) {
+        await setDoc(doc(db, "settings", "storageStats"), {
+          totalBytes: increment(-deletedBytes),
+          pngsBytes: increment(-deletedBytes),
+          updatedAt: serverTimestamp()
+        }, { merge: true }).catch(() => {});
+      }
       closeDeleteModal();
       showToast("PNG deleted!");
       loadData();
