@@ -668,6 +668,10 @@ function initEvents() {
       return showToast("Please select a valid image file.", "error");
     }
     try {
+      if ($("modalUploadFileName")) {
+        $("modalUploadFileName").textContent = file.name;
+        $("modalUploadFileName").classList.remove("hidden");
+      }
       showToast("Uploading image to Cloudinary...");
       pendingUploadFileSize = Number(file.size) || 0;
       const url = await uploadToCloudinary(file);
@@ -769,6 +773,7 @@ function initEvents() {
       $("modalUploadForm").reset();
       $("modalUploadPreview").classList.add("hidden");
       $("modalPreviewPlaceholder").classList.remove("hidden");
+      $("modalUploadFileName")?.classList.add("hidden");
       $("uploadCardModal").classList.add("hidden");
       showToast("PNG uploaded!");
       loadData();
