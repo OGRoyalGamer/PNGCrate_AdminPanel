@@ -1392,3 +1392,153 @@ body.drawer-open { overflow: hidden; touch-action: none; }
     padding: 9px 10px;
   }
 }
+
+/* ===== ADMIN PNG GRID: EXACT 8 COMPACT CARDS PER ROW (PC) ===== */
+#dashboardRecentGrid,
+#profilePngGrid {
+  display: grid !important;
+  grid-template-columns: repeat(8, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+  width: 100%;
+}
+#dashboardRecentGrid .png-card,
+#profilePngGrid .png-card {
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+  min-width: 0 !important;
+  transition: transform 0.16s ease, border-color 0.16s ease;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+#dashboardRecentGrid .png-card:hover,
+#profilePngGrid .png-card:hover {
+  border-color: #1bd96a !important;
+  transform: translateY(-2px);
+}
+#dashboardRecentGrid .png-card-stage,
+#profilePngGrid .png-card-stage {
+  aspect-ratio: 1 / 1 !important;
+  width: 100% !important;
+  padding: 8px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background-color: var(--surface-2) !important;
+  background-image:
+    linear-gradient(45deg, rgba(128, 128, 128, 0.1) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(128, 128, 128, 0.1) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(128, 128, 128, 0.1) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(128, 128, 128, 0.1) 75%);
+  background-size: 14px 14px;
+  background-position: 0 0, 0 7px, 7px -7px, -7px 0;
+  border-radius: 9px 9px 0 0 !important;
+}
+#dashboardRecentGrid .png-card-stage img,
+#profilePngGrid .png-card-stage img {
+  width: 86% !important;
+  height: 86% !important;
+  object-fit: contain !important;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  pointer-events: none;
+}
+#dashboardRecentGrid .png-card-body,
+#profilePngGrid .png-card-body {
+  padding: 6px 8px 8px !important;
+}
+#dashboardRecentGrid .png-card-title,
+#profilePngGrid .png-card-title {
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif !important;
+  font-size: 0.76rem !important;
+  font-weight: 700 !important;
+  color: var(--text) !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  margin: 0 !important;
+}
+
+/* Hide old 3-dots everywhere */
+.card-menu-wrap,
+.card-dots-btn,
+.card-dots-menu {
+  display: none !important;
+}
+
+/* Tablet & Mobile Responsive */
+@media (max-width: 1180px) {
+  #dashboardRecentGrid,
+  #profilePngGrid {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  }
+}
+@media (max-width: 780px) {
+  #dashboardRecentGrid,
+  #profilePngGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+}
+
+/* ===== COMPACT SQUARE-ISH RIGHT-CLICK / LONG-PRESS MENU (MODRINTH BUTTONS) ===== */
+.png-ctx-menu {
+  position: fixed !important;
+  z-index: 9500 !important;
+  width: 148px !important;
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35) !important;
+  padding: 10px !important;
+  display: flex;
+  flex-direction: column !important;
+  gap: 8px !important;
+  animation: ctxPopIn 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.png-ctx-menu.hidden {
+  display: none !important;
+}
+@keyframes ctxPopIn {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.ctx-btn {
+  width: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  padding: 10px 12px !important;
+  border-radius: 9px !important;
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif !important;
+  font-size: 0.88rem !important;
+  font-weight: 800 !important;
+  color: #ffffff !important;
+  border: none !important;
+  cursor: pointer !important;
+  transition: transform 0.13s cubic-bezier(0.22, 1, 0.36, 1), filter 0.15s ease !important;
+}
+.ctx-btn:hover {
+  filter: brightness(1.08);
+}
+.ctx-btn:active {
+  transform: scale(0.92) !important;
+}
+
+/* Modrinth Green Edit Button */
+.ctx-btn.ctx-edit {
+  background: #1bd96a !important;
+  color: #ffffff !important;
+}
+
+/* Solid Red Delete Button */
+.ctx-btn.ctx-delete {
+  background: #ef4444 !important;
+  color: #ffffff !important;
+}
