@@ -1308,3 +1308,87 @@ body.drawer-open { overflow: hidden; touch-action: none; }
   max-width: 420px;
   border-radius: 16px;
 }
+
+/* ===== MULTI-COLOR SEGMENTED STORAGE BAR (ADMIN PANEL) ===== */
+.segmented-track {
+  display: flex;
+  gap: 2px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.seg-fill {
+  height: 100%;
+  transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  min-width: 0;
+}
+.seg-pngs { background: #2ecc71; }    /* Green: Minecraft PNGs */
+.seg-guides { background: #3b82f6; }  /* Blue: Guide Images */
+.seg-avatars { background: #a855f7; } /* Purple: Avatars & Banners */
+.seg-bio { background: #f59e0b; }     /* Orange: Biography Text */
+
+.storage-legend-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.legend-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.legend-item small {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.legend-item strong {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+/* 80% / 95% Warning Alerts */
+.storage-alert {
+  margin-top: 14px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.storage-alert.warn {
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: #f59e0b;
+}
+.storage-alert.critical {
+  background: rgba(239, 68, 68, 0.14);
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  color: #ef4444;
+}
+
+@media (max-width: 780px) {
+  .storage-legend-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .legend-item {
+    padding: 9px 10px;
+  }
+}
