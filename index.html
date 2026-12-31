@@ -602,15 +602,18 @@
       <form id="modalUploadForm" class="upload-landscape-form">
         <div class="upload-landscape-grid">
           <!-- LEFT: LIVE PREVIEW / DRAG & DROP -->
-          <label for="mUploadFileInput" class="upload-preview-stage upload-preview-left" id="modalDropZone">
-            <input type="file" id="mUploadFileInput" accept="image/png,image/webp,image/jpeg" hidden />
-            <img id="modalUploadPreview" class="hidden" alt="PNG Preview" />
-            <div id="modalPreviewPlaceholder" class="preview-placeholder">
-              <i class="fa-solid fa-cloud-arrow-up"></i>
-              <strong>Click or drag & drop PNG</strong>
-              <span>or paste a direct link on the right</span>
-            </div>
-          </label>
+          <div class="upload-preview-col">
+            <label for="mUploadFileInput" class="upload-preview-stage upload-preview-left" id="modalDropZone">
+              <input type="file" id="mUploadFileInput" accept="image/png,image/webp,image/jpeg" hidden />
+              <img id="modalUploadPreview" class="hidden" alt="PNG Preview" />
+              <div id="modalPreviewPlaceholder" class="preview-placeholder">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+                <strong>Click or drag & drop PNG</strong>
+                <span>or paste a direct link on the right</span>
+              </div>
+            </label>
+            <div id="modalUploadFileName" class="upload-preview-filename hidden"></div>
+          </div>
 
           <!-- RIGHT: ALL DETAILS -->
           <div class="upload-details-right">
