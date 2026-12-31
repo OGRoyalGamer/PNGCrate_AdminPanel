@@ -155,63 +155,85 @@ function renderEditTags() {
   });
 }
 
-// ===== PNG CARD WITH 3-DOTS EDIT / DELETE MENU =====
+// ===== ADMIN PNG RIGHT-CLICK / LONG-PRESS CONTEXT MENU =====
+let adminCtxActivePng = null;
+let adminLongPressTimer = null;
+
+function openAdminPngContextMenu(png, clientX, clientY) {
+  const menu = $("adminPngContextMenu");
+  if (!menu) return;
+  adminCtxActivePng = png;
+
+  menu.classList.remove("hidden");
+  menu.style.animation = "none";
+  void menu.offsetWidth;
+  menu.style.animation = "";
+
+  const menuW = 162;
+  const menuH = 98;
+  const x = Math.min(Math.max(8, clientX), window.innerWidth - menuW);
+  const y = Math.min(Math.max(8, clientY), window.innerHeight - menuH);
+  menu.style.left = `${x}px`;
+  menu.style.top = `${y}px`;
+}
+
+function closeAdminPngContextMenu() {
+  $("adminPngContextMenu")?.classList.add("hidden");
+  adminCtxActivePng = null;
+}
+
+function openEditModalForPng(png) {
+  if (!png || !requireLogin()) return;
+  $("editPngId").value = png.id;
+  $("editPngTitle").value = png.title || "";
+  $("editPngDesc").value = png.description || "";
+  $("editPngCategory").value = png.category || "General";
+  $("editPngLicense").value = png.license || "Free for Creators";
+  $("editPngUrl").value = png.imageUrl || "";
+  if ($("editPngPreview")) $("editPngPreview").src = png.imageUrl || "";
+  state.editTags = Array.isArray(png.tags) ? [...png.tags] : [];
+  renderEditTags();
+  $("editPngModal")?.classList.remove("hidden");
+}
+
+function openDeleteModalForPng(png) {
+  if (!png || !requireLogin()) return;
+  pendingDeletePng = png;
+  if ($("deleteConfirmText")) {
+    $("deleteConfirmText").textContent = `Are you sure you want to delete "${png.title}"? This action cannot be undone.`;
+  }
+  $("deleteConfirmModal")?.classList.remove("hidden");
+}
+
+// ===== MAIN WEBSITE STYLE PNG CARD (NO 3-DOTS, RIGHT-CLICK / LONG-PRESS) =====
 function createAdminPngCard(png) {
-  const card = document.createElement("div");
+  const card = document.createElement("article");
   card.className = "png-card";
   card.innerHTML = `
-    <div class="card-menu-wrap">
-      <button type="button" class="card-dots-btn" aria-label="Options">
-        <i class="fa-solid fa-ellipsis-vertical"></i>
-      </button>
-      <div class="card-dots-menu hidden">
-        <button type="button" class="edit-btn"><i class="fa-regular fa-pen-to-square"></i> Edit</button>
-        <button type="button" class="del-btn"><i class="fa-regular fa-trash-can"></i> Delete</button>
-      </div>
-    </div>
     <div class="png-card-stage">
-      <img src="${escapeHtml(png.imageUrl)}" alt="${escapeHtml(png.title)}" loading="lazy" />
+      <img src="${escapeHtml(png.imageUrl)}" alt="${escapeHtml(png.title)}" loading="lazy" decoding="async" />
     </div>
     <div class="png-card-body">
-      <div class="png-card-title">${escapeHtml(png.title)}</div>
+      <h3 class="png-card-title">${escapeHtml(png.title)}</h3>
     </div>
   `;
 
-  const menu = card.querySelector(".card-dots-menu");
-  card.querySelector(".card-dots-btn").addEventListener("click", (e) => {
+  // PC: Right-click opens Edit / Delete menu
+  card.addEventListener("contextmenu", (e) => {
+    e.preventDefault();
     e.stopPropagation();
-    document.querySelectorAll(".card-dots-menu").forEach((m) => {
-      if (m !== menu) m.classList.add("hidden");
-    });
-    menu.classList.toggle("hidden");
+    openAdminPngContextMenu(png, e.clientX, e.clientY);
   });
 
-  // Open Edit Modal (Pre-filled)
-  card.querySelector(".edit-btn").addEventListener("click", () => {
-    menu.classList.add("hidden");
-    if (!requireLogin()) return;
-    $("editPngId").value = png.id;
-    $("editPngTitle").value = png.title || "";
-    $("editPngDesc").value = png.description || "";
-    $("editPngCategory").value = png.category || "General";
-    $("editPngLicense").value = png.license || "Free for Creators";
-    $("editPngUrl").value = png.imageUrl || "";
-    if ($("editPngPreview")) $("editPngPreview").src = png.imageUrl || "";
-    state.editTags = Array.isArray(png.tags) ? [...png.tags] : [];
-    renderEditTags();
-    $("editPngModal")?.classList.remove("hidden");
-  });
-
-  // Open Custom Delete Confirmation Modal (No browser confirm popup)
-  card.querySelector(".del-btn").addEventListener("click", () => {
-    menu.classList.add("hidden");
-    if (!requireLogin()) return;
-    pendingDeletePng = png;
-    if ($("deleteConfirmText")) {
-      $("deleteConfirmText").textContent = `Are you sure you want to delete "${png.title}"? This action cannot be undone.`;
-    }
-    $("deleteConfirmModal")?.classList.remove("hidden");
-  });
+  // Mobile: Long-press (450ms) opens Edit / Delete menu
+  card.addEventListener("touchstart", (e) => {
+    const t = e.touches[0];
+    adminLongPressTimer = setTimeout(() => {
+      openAdminPngContextMenu(png, t.clientX, t.clientY);
+    }, 450);
+  }, { passive: true });
+  card.addEventListener("touchend", () => clearTimeout(adminLongPressTimer));
+  card.addEventListener("touchmove", () => clearTimeout(adminLongPressTimer));
 
   return card;
 }
@@ -495,11 +517,22 @@ onAuthStateChanged(auth, async (user) => {
 
 // ===== EVENTS =====
 function initEvents() {
+  $("ctxAdminEditBtn")?.addEventListener("click", () => {
+    const p = adminCtxActivePng;
+    closeAdminPngContextMenu();
+    openEditModalForPng(p);
+  });
+  $("ctxAdminDeleteBtn")?.addEventListener("click", () => {
+    const p = adminCtxActivePng;
+    closeAdminPngContextMenu();
+    openDeleteModalForPng(p);
+  });
   document.addEventListener("click", (e) => {
-    if (!e.target.closest(".card-menu-wrap")) {
-      document.querySelectorAll(".card-dots-menu").forEach((m) => m.classList.add("hidden"));
+    if (!e.target.closest("#adminPngContextMenu")) {
+      closeAdminPngContextMenu();
     }
   });
+  window.addEventListener("scroll", closeAdminPngContextMenu, { passive: true });
 
   // Mobile Drawer Controls
   function openAdminDrawer() {
