@@ -435,17 +435,61 @@
             </div>
           </div>
 
-          <!-- 3. Storage (Cloudinary Progress Bar) -->
+          <!-- 3. Storage (Multi-Color Segmented Progress Bar + 80%/95% Alerts) -->
           <div id="mstab-storage" class="panel-card m-panel hidden">
             <h2>Storage</h2>
-            <p class="panel-sub">Cloudinary media storage usage across uploaded PNGs.</p>
+            <p class="panel-sub">Real-time 1 GB global storage breakdown across all PNGCrate assets.</p>
+
             <div class="storage-box">
               <div class="storage-top-row">
-                <strong>Cloudinary Storage Used</strong>
-                <span id="storageStatsText">0 KB / 1 GB (0%)</span>
+                <strong>Global Storage Used</strong>
+                <span id="storageStatsText">0 KB / 1 GB (0.00%)</span>
               </div>
-              <div class="storage-bar-track">
-                <div id="storageBarFill" class="storage-bar-fill" style="width: 0%;"></div>
+
+              <!-- 4-Color Segmented Bar -->
+              <div class="storage-bar-track segmented-track" aria-label="Global storage breakdown">
+                <div id="segPngs" class="seg-fill seg-pngs" style="width: 0%;" title="Minecraft PNGs"></div>
+                <div id="segGuides" class="seg-fill seg-guides" style="width: 0%;" title="Guide Images"></div>
+                <div id="segAvatars" class="seg-fill seg-avatars" style="width: 0%;" title="Avatars & Banners"></div>
+                <div id="segBio" class="seg-fill seg-bio" style="width: 0%;" title="Biography Text"></div>
+              </div>
+
+              <!-- Legend (PC: 4-col | Mobile: 2x2) -->
+              <div class="storage-legend-grid">
+                <div class="legend-item">
+                  <span class="legend-dot seg-pngs"></span>
+                  <div>
+                    <small>Minecraft PNGs</small>
+                    <strong id="legPngsSize">0 KB</strong>
+                  </div>
+                </div>
+                <div class="legend-item">
+                  <span class="legend-dot seg-guides"></span>
+                  <div>
+                    <small>Guide Images</small>
+                    <strong id="legGuidesSize">0 KB</strong>
+                  </div>
+                </div>
+                <div class="legend-item">
+                  <span class="legend-dot seg-avatars"></span>
+                  <div>
+                    <small>Avatars & Banners</small>
+                    <strong id="legAvatarsSize">0 KB</strong>
+                  </div>
+                </div>
+                <div class="legend-item">
+                  <span class="legend-dot seg-bio"></span>
+                  <div>
+                    <small>Biography Text</small>
+                    <strong id="legBioSize">0 KB</strong>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 80% / 95% Warning Banner (Hidden below 80%) -->
+              <div id="storageAlertBanner" class="storage-alert hidden" role="alert">
+                <i id="storageAlertIcon" class="fa-solid fa-triangle-exclamation"></i>
+                <span id="storageAlertText"></span>
               </div>
             </div>
           </div>
