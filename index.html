@@ -1,720 +1,737 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PNGCrate – Admin Panel</title>
-
-  <!-- Instant Theme Apply (No Flash) -->
-  <script>
-    (function () {
-      try {
-        var pref = localStorage.getItem("pngcrate-admin-theme") || "light";
-        var resolved = pref === "system"
-          ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
-          : pref;
-        document.documentElement.setAttribute("data-theme", resolved);
-      } catch (e) {}
-    })();
-  </script>
-
+  <title>PNGCrate Admin Panel</title>
   <link rel="icon" type="image/jpeg" href="PNGCrate.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
 
-  <!-- ===== TOP BLUE LOADING BAR (2s Login Transition) ===== -->
-  <div id="topProgressBar" class="top-progress-bar"></div>
+  <!-- MODRINTH MILLISECOND TOP LOADING LINE -->
+  <div id="mTopLoader" class="m-top-loader" aria-hidden="true"></div>
 
-  <!-- ===== CLEAN SINGLE TOP BAR ===== -->
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a href="#dashboard" id="brandLogo" class="brand-logo">
-        <img src="PNGCrate.jpg" alt="PNGCrate Logo" class="logo-img" />
-        <span class="logo-text">PNG<span>Crate</span></span>
-      </a>
-
-      <nav class="topbar-nav modrinth-nav-left" aria-label="Admin Navigation">
-        <button type="button" class="tab-btn active" data-view="dashboard">
-          <i class="fa-solid fa-chart-pie"></i> <span>Dashboard</span>
-        </button>
-        <button type="button" class="tab-btn" data-view="inbox">
-          <i class="fa-regular fa-envelope"></i> <span>Inbox</span>
-        </button>
-        <button type="button" class="tab-btn" data-view="settings">
-          <i class="fa-solid fa-gear"></i> <span>Settings</span>
-        </button>
-      </nav>
-
-      <div class="topbar-right">
-        <!-- Mobile Menu Button (Only visible on Mobile) -->
-        <button type="button" id="adminMobileMenuBtn" class="admin-mobile-menu-btn" aria-label="Open menu">
-          <i class="fa-solid fa-bars"></i>
-        </button>
-
-        <button type="button" id="openUploadModalBtn" class="m-publish-btn">
-          <i class="fa-solid fa-plus"></i> <span>Upload</span>
-        </button>
-
-        <div id="loggedOutActions">
-          <button type="button" id="navLoginBtn" class="btn-signin">Log In</button>
+  <!-- ===== ADMIN LOGIN GATE ===== -->
+  <div id="adminLoginOverlay" class="login-overlay hidden">
+    <div class="login-card">
+      <div class="login-brand">
+        <img src="PNGCrate.jpg" alt="PNGCrate" class="login-logo" />
+        <h1>PNG<span>Crate</span> Admin</h1>
+      </div>
+      <p class="login-sub">Sign in with your authorized admin account to manage live content.</p>
+      <form id="adminLoginForm" class="stack-form">
+        <div class="form-group">
+          <label for="adminEmailInput">Admin Email</label>
+          <input type="email" id="adminEmailInput" required placeholder="mirzarehanbaig18122006@gmail.com" />
         </div>
+        <div class="form-group">
+          <label for="adminPassInput">Password</label>
+          <input type="password" id="adminPassInput" required placeholder="••••••••" />
+        </div>
+        <button type="submit" class="btn-green m-press" style="width:100%;">
+          <i class="fa-solid fa-right-to-bracket"></i> Sign In to Panel
+        </button>
+      </form>
+      <button type="button" id="adminGoogleLoginBtn" class="btn-slate m-press" style="width:100%;margin-top:10px;">
+        <i class="fa-brands fa-google"></i> Continue with Google
+      </button>
+    </div>
+  </div>
 
-        <div id="loggedInActions" class="profile-wrap hidden">
-          <button type="button" id="profileAvatarBtn" class="profile-avatar-btn m-profile-trigger" aria-label="Open Admin Profile">
-            <img id="navUserAvatar" src="https://api.dicebear.com/9.x/initials/svg?seed=A" alt="Admin" />
-            <i class="fa-solid fa-chevron-down pfp-caret"></i>
+  <!-- ===== ADMIN APP SHELL ===== -->
+  <div id="adminApp" class="admin-app hidden">
+
+    <!-- ===== MODRINTH FLOATING NAV TABS (NO FULL NAVBAR) ===== -->
+    <div class="floating-nav-wrap">
+      <div class="floating-nav-tabs" role="navigation" aria-label="Admin navigation">
+
+        <!-- TOP-LEFT LOGO (CLICK = HOME + FULL REFRESH) -->
+        <a href="./index.html" id="adminBrandLogo" class="admin-brand-logo m-press" title="Go to Dashboard (Full Refresh)">
+          <img src="PNGCrate.jpg" alt="PNGCrate Logo" class="admin-logo-img" />
+          <span class="admin-logo-text">PNG<span>Crate</span></span>
+        </a>
+
+        <!-- Modrinth Exact Simple "Manage" Tab with Animated Chevron -->
+        <div class="fnav-dropdown-wrap">
+          <button type="button" id="navContentDropBtn" class="fnav-link fnav-manage-btn m-press" aria-expanded="false">
+            <svg class="fnav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+            <span>Manage</span>
+            <svg class="fnav-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
           </button>
-
-          <!-- Modrinth-Style Profile Dropdown Menu -->
-          <div id="profileDropdownMenu" class="m-profile-dropdown hidden" aria-hidden="true">
-            <div class="mpd-user-head">
-              <img id="hoverAvatar" src="https://api.dicebear.com/9.x/initials/svg?seed=A" alt="Admin" class="mpd-avatar" />
-              <div class="mpd-user-meta">
-                <strong id="hoverName">Admin</strong>
-                <span><b id="hoverUploads">0</b> PNGs • <b id="hoverFollowers">0</b> followers</span>
-              </div>
-            </div>
-            <div class="mpd-divider"></div>
-            <button type="button" class="mpd-item" data-dropdown-view="profile">
-              <i class="fa-regular fa-user"></i> Profile
+          <div id="navContentDropdown" class="modrinth-popover modrinth-exact hidden">
+            <button type="button" class="mpop-item m-press" data-tab="dashboard">
+              <i class="fa-solid fa-gauge-high"></i> Dashboard
             </button>
-            <button type="button" class="mpd-item" data-dropdown-view="settings">
-              <i class="fa-solid fa-gear"></i> Settings
+            <button type="button" class="mpop-item m-press" data-tab="pngs">
+              <i class="fa-solid fa-cubes"></i> All PNGs
             </button>
-            <div class="mpd-divider"></div>
-            <button type="button" class="mpd-item" data-dropdown-view="dashboard">
-              <i class="fa-solid fa-chart-pie"></i> Dashboard
-            </button>
-            <button type="button" class="mpd-item" data-dropdown-view="inbox">
-              <i class="fa-regular fa-envelope"></i> Inbox
-            </button>
-            <button type="button" class="mpd-item" id="mpdUploadBtn">
+            <button type="button" class="mpop-item m-press" data-tab="upload">
               <i class="fa-solid fa-cloud-arrow-up"></i> Upload PNG
             </button>
-            <div class="mpd-divider"></div>
-            <button type="button" class="mpd-item mpd-danger" id="mpdLogoutBtn">
-              <i class="fa-solid fa-right-from-bracket"></i> Log out
+            
+            <button type="button" class="mpop-item m-press" data-tab="users">
+              <i class="fa-solid fa-users"></i> Users
+            </button>
+            <button type="button" class="mpop-item m-press" data-tab="analytics">
+              <i class="fa-solid fa-chart-line"></i> Analytics
+            </button>
+            <button type="button" class="mpop-item m-press" data-tab="controls">
+              <i class="fa-solid fa-sliders"></i> Live Controls
             </button>
           </div>
         </div>
-      </nav>
+
+        <button type="button" class="fnav-link m-press" data-tab="pngs">
+          <svg class="fnav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+          <span>PNGs</span>
+        </button>
+
+        <button type="button" class="fnav-link m-press" data-tab="upload">
+          <svg class="fnav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span>Upload</span>
+        </button>
+
+        <button type="button" class="fnav-link m-press" data-tab="analytics">
+          <svg class="fnav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>Analytics</span>
+        </button>
+
+        <button type="button" class="fnav-link m-press" data-tab="controls">
+          <svg class="fnav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="8" rx="2" ry="2"/><rect x="2" y="13" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="7" x2="6.01" y2="7"/><line x1="6" y1="17" x2="6.01" y2="17"/></svg>
+          <span>Controls</span>
+        </button>
+      </div>
+
+      <!-- BIGGER PROFILE ICON (RIGHT) -->
+      <div class="floating-profile-wrap">
+        <button type="button" id="adminProfileBtn" class="admin-avatar-lg m-press" aria-label="Admin profile">
+          <img id="adminAvatarImg" src="PNGCrate.jpg" alt="Admin" />
+        </button>
+        <div id="adminProfileDropdown" class="modrinth-popover modrinth-exact right-align hidden">
+          <button type="button" class="mpop-item m-press" data-tab="profile">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span>Profile</span>
+          </button>
+          <button type="button" class="mpop-item m-press" data-tab="settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>Settings</span>
+          </button>
+          <a href="https://ogroyalgamer.github.io/PNGCrate/" target="_blank" rel="noopener noreferrer" class="mpop-item m-press">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+            <span>Main Website</span>
+          </a>
+          <div class="mpop-divider"></div>
+          <button type="button" id="adminLogoutBtn" class="mpop-item mpop-signout-solid m-press">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            <span>Sign out</span>
+          </button>
+        </div>
+      </div>
     </div>
-  </header>
 
-  <!-- ===== MOBILE MENU DRAWER (Same as Main Site) ===== -->
-  <div id="adminDrawerBackdrop" class="admin-drawer-backdrop hidden"></div>
-  <aside id="adminMobileDrawer" class="admin-mobile-drawer" aria-label="Mobile Navigation">
-    <div class="admin-drawer-head">
-      <div class="brand-logo">
-        <img src="PNGCrate.jpg" alt="PNGCrate Logo" class="logo-img" />
-        <span class="logo-text">PNG<span>Crate</span></span>
-      </div>
-      <button type="button" id="adminCloseDrawerBtn" class="icon-close-btn" aria-label="Close menu">
-        <i class="fa-solid fa-xmark"></i>
-      </button>
-    </div>
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="admin-main">
 
-    <nav class="admin-drawer-links">
-      <button type="button" class="drawer-tab-btn active" data-view="dashboard">
-        <i class="fa-solid fa-chart-pie"></i> Dashboard
-      </button>
-      <button type="button" class="drawer-tab-btn" data-view="inbox">
-        <i class="fa-regular fa-envelope"></i> Inbox
-      </button>
-      <button type="button" class="drawer-tab-btn" data-view="settings">
-        <i class="fa-solid fa-gear"></i> Settings
-      </button>
-      <div class="drawer-divider"></div>
-      <button type="button" class="drawer-tab-btn drawer-upload-btn" id="drawerUploadBtn">
-        <i class="fa-solid fa-plus"></i> Upload PNG
-      </button>
-    </nav>
-  </aside>
-
-  <!-- ===== MAIN CONTENT ===== -->
-  <main class="container app-main">
-
-    <!-- ===== VIEW 1: DASHBOARD ===== -->
-    <section id="view-dashboard" class="page-view active">
-      <div class="view-header dashboard-header-row">
-        <div>
-          <h1>Dashboard</h1>
-          <p>Overview of your PNGCrate platform</p>
-        </div>
-
-        <!-- Modrinth-style Timeframe Dropdown -->
-        <div class="m-sort-dropdown-wrap">
-          <span class="m-sort-prefix">Range:</span>
-          <div class="m-select-box">
-            <select id="dashboardRangeSelect" aria-label="Filter dashboard data by time range">
-              <option value="lifetime">Lifetime</option>
-              <option value="7">7 days</option>
-              <option value="28">28 days</option>
-              <option value="90">90 days</option>
-              <option value="365">365 days</option>
-            </select>
-            <i class="fa-solid fa-chevron-down m-select-arrow"></i>
-          </div>
-        </div>
-      </div>
-
-      <div class="stats-grid">
-        <div class="stat-card">
-          <div class="stat-icon green"><i class="fa-regular fa-image"></i></div>
+      <!-- VIEW 1: DASHBOARD (Clickable Modrinth KPI Cards) -->
+      <section id="tab-dashboard" class="tab-view active">
+        <div class="section-head">
           <div>
-            <span class="stat-label">Total PNGs</span>
-            <strong id="statTotalPngs" class="stat-value">0</strong>
+            <h2>Dashboard</h2>
+            <p class="muted">Real-time sync active — every change reflects on PNGCrate in milliseconds.</p>
           </div>
+          <span class="live-dot-badge"><span class="dot"></span> Live Sync</span>
         </div>
-        <div class="stat-card">
-          <div class="stat-icon blue"><i class="fa-solid fa-download"></i></div>
-          <div>
-            <span class="stat-label">Total Downloads</span>
-            <strong id="statTotalDownloads" class="stat-value">0</strong>
-          </div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-icon purple"><i class="fa-solid fa-users"></i></div>
-          <div>
-            <span class="stat-label">Total Users</span>
-            <strong id="statTotalUsers" class="stat-value">0</strong>
-          </div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-icon orange"><i class="fa-regular fa-heart"></i></div>
-          <div>
-            <span class="stat-label">Total Likes</span>
-            <strong id="statTotalLikes" class="stat-value">0</strong>
-          </div>
-        </div>
-      </div>
 
-      <div class="panel-card" style="margin-top:22px;">
-        <h2>Recent Uploads</h2>
-        <div id="dashboardRecentGrid" class="png-grid" style="margin-top:14px;"></div>
-        <div id="dashboardEmpty" class="empty-state hidden">No PNGs uploaded yet.</div>
-      </div>
-    </section>
+        <div class="kpi-grid">
+          <button type="button" class="kpi-card m-press" data-goto="pngs">
+            <div class="kpi-icon green"><i class="fa-solid fa-cubes"></i></div>
+            <div class="kpi-meta">
+              <span>Total PNGs</span>
+              <strong id="statTotalPngs">0</strong>
+            </div>
+            <i class="fa-solid fa-chevron-right kpi-arrow"></i>
+          </button>
 
-    <!-- ===== VIEW 2: INBOX (Users + Ban + Newsletter) ===== -->
-    <section id="view-inbox" class="page-view">
-      <div class="view-header">
-        <h1>Inbox</h1>
-        <p>Registered users, ban controls, and newsletter subscribers</p>
-      </div>
+          <button type="button" class="kpi-card m-press" data-goto="analytics">
+            <div class="kpi-icon blue"><i class="fa-solid fa-download"></i></div>
+            <div class="kpi-meta">
+              <span>Total Downloads</span>
+              <strong id="statTotalDownloads">0</strong>
+            </div>
+            <i class="fa-solid fa-chevron-right kpi-arrow"></i>
+          </button>
 
-      <div class="panel-card" style="margin-bottom:20px;">
-        <h2 class="card-heading"><i class="fa-solid fa-users"></i> Logged-in Users</h2>
-        <div class="table-wrap" style="margin-top:12px;">
-          <table class="data-table">
+          <button type="button" class="kpi-card m-press" data-goto="analytics">
+            <div class="kpi-icon red"><i class="fa-solid fa-heart"></i></div>
+            <div class="kpi-meta">
+              <span>Total Likes</span>
+              <strong id="statTotalLikes">0</strong>
+            </div>
+            <i class="fa-solid fa-chevron-right kpi-arrow"></i>
+          </button>
+
+          <button type="button" class="kpi-card m-press" data-goto="users">
+            <div class="kpi-icon purple"><i class="fa-solid fa-users"></i></div>
+            <div class="kpi-meta">
+              <span>Total Users</span>
+              <strong id="statTotalUsers">0</strong>
+            </div>
+            <i class="fa-solid fa-chevron-right kpi-arrow"></i>
+          </button>
+
+          <button type="button" id="kpiStorageCard" class="kpi-card m-press">
+            <div class="kpi-icon slate"><i class="fa-solid fa-hard-drive"></i></div>
+            <div class="kpi-meta">
+              <span>Storage Used</span>
+              <strong id="statStorageUsed">0 MB</strong>
+            </div>
+            <i class="fa-solid fa-chevron-right kpi-arrow"></i>
+          </button>
+        </div>
+
+        <!-- Storage Monitor Bar (1 GB) -->
+        <div class="slate-card" style="margin-top:18px;">
+          <div class="card-head-row">
+            <h3><i class="fa-solid fa-database" style="color:#2ecc71;"></i> Cloudinary / Library Storage (1 GB Cap)</h3>
+            <span id="storagePctLabel" class="muted">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="storageProgressFill" class="progress-fill"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: ALL PNGs (EXACT 8-PER-ROW, NO 1 2 3 PAGINATION) -->
+      <section id="tab-pngs" class="tab-view">
+        <div class="section-head">
+          <div>
+            <h2>All PNGs (<span id="pngsListCount">0</span>)</h2>
+            <p class="muted">Right-click (PC) or long-press (Mobile) any card to Edit or Delete.</p>
+          </div>
+          <div class="head-actions">
+            <div class="m-search-wrap" data-search-for="adminPngSearch">
+              <svg class="m-search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" id="adminPngSearch" class="m-search-input" placeholder="Search PNGs..." autocomplete="off" />
+              <button type="button" id="adminPngSearchClear" class="m-search-clear hidden" aria-label="Clear search">&times;</button>
+              <div id="adminPngSearchSug" class="m-search-sug hidden"></div>
+            </div>
+            
+          </div>
+        </div>
+
+        <div id="adminPngGrid" class="png-grid-8"></div>
+      </section>
+
+      <!-- VIEW 3: UPLOAD PNG (MODRINTH 2-COLUMN + DRAG & DROP PREVIEW) -->
+      <section id="tab-upload" class="tab-view">
+        <div class="section-head">
+          <h2>Upload New PNG</h2>
+        </div>
+
+        <form id="adminUploadForm" class="m-upload-layout">
+          <!-- LEFT COLUMN: FORM FIELDS -->
+          <div class="slate-card m-upload-left">
+            <div class="m-field-block">
+              <h4 class="m-subhead">Title</h4>
+              <input type="text" id="aUpTitle" class="m-up-input" required placeholder="Minecraft Diamond Sword PNG" />
+            </div>
+
+            <div class="m-field-block">
+              <h4 class="m-subhead">Tags</h4>
+              <div id="aUpTagsBox" class="m-tags-box">
+                <div id="aUpTagsChips" class="m-tags-chips"></div>
+                <input type="text" id="aUpTagEntry" class="m-tag-entry" placeholder="Type tag & press Enter or ," autocomplete="off" />
+              </div>
+              <input type="hidden" id="aUpTags" />
+            </div>
+
+            <div class="m-field-block">
+              <h4 class="m-subhead">Description</h4>
+              <textarea id="aUpDesc" class="m-up-textarea" rows="4" placeholder="Write a short description..."></textarea>
+            </div>
+
+            <div class="m-field-block">
+              <h4 class="m-subhead">License</h4>
+              <select id="aUpLicense" class="m-up-input">
+                <option value="CC0 1.0 (Public Domain)">CC0 1.0 (Public Domain)</option>
+                <option value="CC BY 4.0 (Attribution)">CC BY 4.0 (Attribution)</option>
+                <option value="Free for Personal & Commercial Use">Free for Personal &amp; Commercial Use</option>
+                <option value="Personal Use Only">Personal Use Only</option>
+                <option value="All Rights Reserved">All Rights Reserved</option>
+              </select>
+            </div>
+
+            <div class="m-field-block">
+              <h4 class="m-subhead">Direct Link</h4>
+              <input type="url" id="aUpUrl" class="m-up-input" placeholder="https://example.com/image.png" />
+            </div>
+
+            <button type="submit" id="aUpSubmitBtn" class="btn-green m-press" style="width:fit-content;margin-top:4px;">
+              <i class="fa-solid fa-cloud-arrow-up"></i> Publish Live
+            </button>
+          </div>
+
+          <!-- RIGHT COLUMN: MEDIUM DRAG & DROP + PREVIEW CARD -->
+          <div class="slate-card m-upload-right">
+            <h4 class="m-subhead" style="margin-bottom:10px;">PNG Preview</h4>
+            <div id="aUpDropZone" class="m-drop-zone">
+              <input type="file" id="aUpFile" accept="image/png,image/webp" hidden />
+
+              <!-- Empty State -->
+              <div id="aUpEmptyState" class="m-drop-empty">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <p>Drag &amp; drop PNG here</p>
+                <button type="button" id="aUpPickBtn" class="m-blue-pick-btn m-press">Click file</button>
+              </div>
+
+              <!-- Preview State -->
+              <div id="aUpPreviewState" class="m-drop-preview hidden">
+                <div class="m-preview-stage">
+                  <img id="aUpPreviewImg" src="" alt="PNG preview" />
+                </div>
+                <div id="aUpPreviewName" class="m-preview-name">Untitled</div>
+                <button type="button" id="aUpChangeBtn" class="m-blue-pick-btn m-press" style="margin-top:8px;">Change file</button>
+              </div>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- VIEW 5: USERS -->
+      <section id="tab-users" class="tab-view">
+        <div class="section-head">
+          <h2>Registered Users (<span id="usersListCount">0</span>)</h2>
+        </div>
+        <div class="slate-card table-wrap">
+          <table class="modrinth-table">
             <thead>
               <tr>
                 <th>User</th>
                 <th>Username</th>
                 <th>Email</th>
-                <th>Uploads</th>
-                <th>Actions</th>
+                <th>Saved</th>
+                <th>Likes</th>
               </tr>
             </thead>
-            <tbody id="inboxUsersBody"></tbody>
+            <tbody id="adminUsersTbody"></tbody>
           </table>
         </div>
-        <div id="inboxUsersEmpty" class="empty-state hidden">No users found.</div>
-      </div>
+      </section>
 
-      <div class="panel-card">
-        <h2 class="card-heading"><i class="fa-regular fa-newspaper"></i> Newsletter Subscribers</h2>
-        <div id="newsletterList" class="inbox-list" style="margin-top:12px;"></div>
-        <div id="newsletterEmpty" class="empty-state">No newsletter messages yet.</div>
-      </div>
-    </section>
-
-    <!-- ===== VIEW 3: ADMIN PROFILE (Uploaded PNGs + 3-Dots Edit/Delete) ===== -->
-    <section id="view-profile" class="page-view">
-      <div class="modrinth-profile-header">
-        <img id="profilePageAvatar" src="https://api.dicebear.com/9.x/initials/svg?seed=A" alt="Admin" class="mp-avatar" />
-        <div class="mp-info">
-          <h1 id="profilePageName">Admin</h1>
-          <p id="profilePageBio" class="mp-bio">PNGCrate Admin</p>
-          <div class="mp-stats-row">
-            <span><i class="fa-regular fa-image"></i> <strong id="mpStatPngs">0</strong> PNGs</span>
-            <span>•</span>
-            <span><i class="fa-solid fa-download"></i> <strong id="mpStatDownloads">0</strong> downloads</span>
-            <span>•</span>
-            <span id="profilePageUsername" class="mp-handle">@admin</span>
+      <!-- VIEW 6: ANALYTICS (TOP PNGs & CATEGORIES) -->
+      <section id="tab-analytics" class="tab-view">
+        <div class="section-head">
+          <div>
+            <h2>Live Analytics</h2>
+            <p class="muted">Real-time Firestore counters (your 3 test emails are automatically excluded on the main site).</p>
           </div>
         </div>
-        <div class="mp-actions">
-          <button type="button" id="mpEditProfileBtn" class="m-pill-btn">
-            <i class="fa-regular fa-pen-to-square"></i> Edit
-          </button>
-          <button type="button" id="profileLogoutBtn" class="btn btn-danger btn-sm">
-            <i class="fa-solid fa-right-from-bracket"></i> Logout
-          </button>
+        <div class="analytics-grid">
+          <div class="slate-card">
+            <h3 style="margin-bottom:12px;">Top Downloaded PNGs</h3>
+            <div id="topDownloadedList" class="rank-list"></div>
+          </div>
+          <div class="slate-card">
+            <h3 style="margin-bottom:12px;">Most Liked PNGs</h3>
+            <div id="topLikedList" class="rank-list"></div>
+          </div>
         </div>
-      </div>
+      </section>
 
-      <h2 class="section-title">Uploaded PNGs (<span id="profileUploadsCount">0</span>)</h2>
-      <div id="profilePngGrid" class="png-grid"></div>
-      <div id="profileEmpty" class="empty-state hidden">No PNGs uploaded yet.</div>
-    </section>
+      <!-- VIEW 7: LIVE CONTROLS (INSTANT SYNC TO MAIN SITE) -->
+      <section id="tab-controls" class="tab-view">
+        <div class="section-head">
+          <div>
+            <h2>Live Site Controls</h2>
+            <p class="muted">Changes save straight to Firestore `settings/siteConfig`.</p>
+          </div>
+        </div>
+        <div class="slate-card">
+          <form id="siteControlsForm" class="stack-form">
+            <div class="toggle-row">
+              <div>
+                <strong>Maintenance Mode</strong>
+                <p class="muted">Show maintenance overlay on main website immediately.</p>
+              </div>
+              <input type="checkbox" id="ctrlMaintenance" class="modrinth-toggle" />
+            </div>
+            <div class="toggle-row">
+              <div>
+                <strong>Announcement Banner</strong>
+                <p class="muted">Show top announcement bar across the main site.</p>
+              </div>
+              <input type="checkbox" id="ctrlAnnEnabled" class="modrinth-toggle" />
+            </div>
+            <div class="form-group">
+              <label for="ctrlAnnText">Announcement Text</label>
+              <input type="text" id="ctrlAnnText" placeholder="New 1024x1024 Minecraft PNGs added!" />
+            </div>
+            <div class="form-group">
+              <label for="ctrlContactEmail">Contact Email</label>
+              <input type="email" id="ctrlContactEmail" placeholder="info@pngcrate.com" />
+            </div>
+            <div class="form-group">
+              <label for="ctrlCopyright">Footer Copyright</label>
+              <input type="text" id="ctrlCopyright" placeholder="© 2026 PNGCrate – All Rights Reserved." />
+            </div>
+            <button type="submit" class="btn-green m-press" style="width:fit-content;">
+              <i class="fa-solid fa-bolt"></i> Save &amp; Sync Live
+            </button>
+          </form>
+        </div>
+      </section>
+    <!-- VIEW 8: PROFILE (MODRINTH STYLE + ALL PNGs) -->
+      <section id="tab-profile" class="tab-view">
+        <div class="m-admin-profile-header">
+          <div class="m-prof-left">
+            <img id="admProfAvatar" src="PNGCrate.jpg" alt="Admin" class="m-admin-prof-avatar" />
+            <div class="m-admin-prof-meta">
+              <div class="m-admin-prof-name-row">
+                <h2 id="admProfName">Rehan</h2>
+                <svg class="m-verified-svg" viewBox="0 0 24 24" fill="currentColor" aria-label="Verified Admin"><path d="M12 2 14.9 4.2 18.5 3.7 19.6 7.2 22.8 9.2 21.8 12.7 23 16.1 19.9 18 19.1 21.5 15.5 21.1 12.7 23.4 9.5 21.6 5.9 22.4 4.6 19 1.2 17.5 2.1 13.9 0.8 10.6 3.7 8.4 4.3 4.8 7.9 5 10.5 2.5 12 2zm-1.1 13.5 5.4-5.4-1.4-1.4-4 4-2-2-1.4 1.4 3.4 3.4z"/></svg>
+              </div>
+              <p id="admProfHandle" class="muted">@admin</p>
+              <div class="m-admin-prof-stats">
+                <span class="m-stat-inline">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+                  <strong id="admProfUploads">0</strong> PNGs
+                </span>
+                <span class="m-stat-dot">•</span>
+                <span class="m-stat-inline">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  <strong id="admProfDownloads">0</strong> Downloads
+                </span>
+              </div>
+            </div>
+          </div>
 
-    <!-- ===== VIEW 4: SETTINGS (Modrinth-Style Sidebar + Cards) ===== -->
-    <section id="view-settings" class="page-view">
-      <h1 class="settings-main-title">Settings</h1>
-      <div class="modrinth-settings-layout">
-        <aside class="modrinth-sidebar">
-          <div class="sidebar-group-label">ACCOUNT</div>
-          <button type="button" class="m-stab active" data-mstab="profile">
-            <i class="fa-regular fa-user"></i> Profile
-          </button>
-          <button type="button" class="m-stab" data-mstab="security">
-            <i class="fa-solid fa-shield-halved"></i> Account and security
-          </button>
-          <button type="button" class="m-stab" data-mstab="sessions">
-            <i class="fa-solid fa-desktop"></i> Sessions
-          </button>
-          <div class="sidebar-group-label">DISPLAY</div>
-          <button type="button" class="m-stab" data-mstab="appearance">
-            <i class="fa-solid fa-paintbrush"></i> Appearance
-          </button>
-          <button type="button" class="m-stab" data-mstab="storage">
-            <i class="fa-solid fa-hard-drive"></i> Storage
-          </button>
-        </aside>
+          <!-- Right Actions: Edit + 3-Dots Modrinth Menu -->
+          <div class="m-prof-actions">
+            <button type="button" id="admProfEditBtn" class="btn-slate m-prof-edit-btn m-press">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              <span>Edit</span>
+            </button>
 
-        <div class="modrinth-panels">
-          <!-- 1. Profile (Modrinth Exact Copy) -->
-          <div id="mstab-profile" class="panel-card m-panel">
-            <h2>Profile picture</h2>
-            <div class="pfp-editor-row">
-              <img id="setPfpPreview" src="https://api.dicebear.com/9.x/initials/svg?seed=A" alt="Admin" class="set-pfp-lg" />
-              <div class="pfp-btn-stack">
-                <label class="btn btn-green-soft btn-sm">
-                  <i class="fa-solid fa-arrow-up-from-bracket"></i> Upload image
-                  <input type="file" id="setPfpInput" accept="image/png,image/jpeg,image/webp" hidden />
-                </label>
-                <button type="button" id="setPfpRemoveBtn" class="btn btn-green-outline btn-sm">
-                  <i class="fa-regular fa-trash-can"></i> Remove image
+            <div class="m-prof-more-wrap">
+              <button type="button" id="admProfMoreBtn" class="m-prof-more-btn m-press" aria-label="More options">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+              </button>
+
+              <div id="admProfMoreMenu" class="modrinth-popover modrinth-exact right-align hidden">
+                <a href="https://ogroyalgamer.github.io/PNGCrate/#profile" target="_blank" rel="noopener noreferrer" class="mpop-item m-press">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                  <span>My Profile</span>
+                </a>
+                <div class="mpop-divider"></div>
+                <button type="button" id="admProfLogoutBtn" class="mpop-item mpop-signout-solid m-press">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                  <span>Sign out</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-head" style="margin-top:20px;">
+          <h3>All PNGs (<span id="admProfGridCount">0</span>)</h3>
+          <div class="m-search-wrap" data-search-for="admProfSearch">
+            <svg class="m-search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="admProfSearch" class="m-search-input" placeholder="Search PNGs..." autocomplete="off" />
+            <button type="button" id="admProfSearchClear" class="m-search-clear hidden" aria-label="Clear search">&times;</button>
+            <div id="admProfSearchSug" class="m-search-sug hidden"></div>
+          </div>
+        </div>
+        <div id="adminProfilePngGrid" class="png-grid-8"></div>
+      </section>
+
+      <!-- VIEW 9: SETTINGS (MODRINTH EXACT 4-TAB LAYOUT) -->
+      <section id="tab-settings" class="tab-view">
+        <h2 style="font-size:1.65rem;font-weight:800;margin-bottom:16px;">Settings</h2>
+        <div class="m-settings-layout">
+          <aside class="m-settings-sidebar">
+            <div class="m-set-label">ACCOUNT</div>
+            <button type="button" class="m-set-tab active m-press" data-stab="adm-profile">
+              <i class="fa-regular fa-user"></i> Profile
+            </button>
+            <button type="button" class="m-set-tab m-press" data-stab="adm-security">
+              <i class="fa-solid fa-shield-halved"></i> Account and security
+            </button>
+            <div class="m-set-label" style="margin-top:10px;">DISPLAY</div>
+            <button type="button" class="m-set-tab m-press" data-stab="adm-appearance">
+              <i class="fa-solid fa-paintbrush"></i> Appearance
+            </button>
+            <button type="button" class="m-set-tab m-press" data-stab="adm-storage">
+              <i class="fa-solid fa-hard-drive"></i> Storage
+            </button>
+          </aside>
+
+          <div class="m-settings-content">
+            <!-- 1. Profile (Live Sync with Main Website) -->
+            <div id="stab-adm-profile" class="slate-card m-set-panel">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                <h3>Profile</h3>
+                <span class="live-dot-badge"><span class="dot"></span> Live Main-Site Sync</span>
+              </div>
+              <form id="admSetProfileForm" class="stack-form" style="margin-top:16px;">
+                <div class="m-set-avatar-row">
+                  <img id="admSetAvatarPreview" src="PNGCrate.jpg" alt="Profile Photo" class="m-set-avatar-img" />
+                  <div style="display:flex;flex-direction:column;gap:8px;">
+                    <input type="file" id="admSetAvatarFile" accept="image/png,image/jpeg,image/webp" hidden />
+                    <button type="button" id="admSetAvatarPickBtn" class="btn-slate m-press" style="width:fit-content;">
+                      <svg style="width:16px;height:16px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                      Change Photo
+                    </button>
+                    <span class="muted" style="font-size:0.78rem;">Updates on both Admin Panel &amp; Main Website.</span>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="admSetName">Display Name</label>
+                  <input type="text" id="admSetName" required placeholder="Rehan" />
+                </div>
+                <div class="form-group">
+                  <label for="admSetUsername">Username</label>
+                  <input type="text" id="admSetUsername" required placeholder="admin" />
+                </div>
+                <button type="submit" id="admSetProfileSaveBtn" class="btn-green m-press" style="width:fit-content;">
+                  Save &amp; Sync Live
+                </button>
+              </form>
+            </div>
+
+            <!-- 2. Account and security (Read-Only Email + Firebase Email/Password Links) -->
+            <div id="stab-adm-security" class="slate-card m-set-panel hidden">
+              <h3>Account and security</h3>
+
+              <div class="form-group" style="margin-top:16px;">
+                <label for="admSetEmail">Current Email <span class="muted" style="font-weight:500;">(Managed via Firebase)</span></label>
+                <input type="email" id="admSetEmail" class="m-locked-email" readonly title="Email can only be changed via Firebase verification link" />
+              </div>
+
+              <div class="m-sec-action-box">
+                <div>
+                  <strong>Change Email Address</strong>
+                  <p class="muted">Enter your new email — Firebase will send a verification link to confirm.</p>
+                </div>
+                <div class="inline-form" style="margin-top:10px;">
+                  <input type="email" id="admNewEmailInput" class="slate-input" placeholder="new-email@gmail.com" style="flex:1 1 220px;" />
+                  <button type="button" id="admSendEmailLinkBtn" class="btn-slate m-press">Send Email Link</button>
+                </div>
+              </div>
+
+              <div class="m-sec-action-box">
+                <div>
+                  <strong>Change Password</strong>
+                  <p class="muted">Receive a secure Firebase password-reset link directly on your current email.</p>
+                </div>
+                <button type="button" id="admSendPassLinkBtn" class="btn-slate m-press" style="margin-top:10px;">
+                  Send Password Reset Link
+                </button>
+              </div>
+
+              <div class="mpop-divider" style="margin:18px 0;"></div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+                <div>
+                  <strong>Sign out</strong>
+                  <p class="muted">Sign out from PNGCrate Admin Panel on this device.</p>
+                </div>
+                <button type="button" id="admSetLogoutBtn" class="btn-red m-press">Sign out</button>
+              </div>
+            </div>
+
+            <!-- 3. Appearance -->
+            <div id="stab-adm-appearance" class="slate-card m-set-panel hidden">
+              <h3>Appearance</h3>
+              <p class="muted" style="margin:6px 0 14px;">Choose how the Admin Panel looks.</p>
+              <div class="theme-stack-admin">
+                <button type="button" class="theme-opt-btn active m-press" data-adm-theme="dark">
+                  <i class="fa-regular fa-moon"></i> <strong>Dark Mode</strong> <span class="muted">(Modrinth Slate)</span>
+                </button>
+                <button type="button" class="theme-opt-btn m-press" data-adm-theme="light">
+                  <i class="fa-regular fa-sun"></i> <strong>Light Mode</strong>
                 </button>
               </div>
             </div>
 
-            <form id="adminAccountForm" class="stack-form" style="margin-top:24px;">
-              <div class="form-group">
-                <label for="setAdminUsername">Username</label>
-                <input type="text" id="setAdminUsername" required placeholder="OGRoyalGamer" />
-                <span class="field-hint">A unique case-insensitive name to identify your profile.</span>
+            <!-- 4. Storage (Google Rainbow Bar + 4 Category Cards + Deleted PNGs Bin) -->
+            <div id="stab-adm-storage" class="slate-card m-set-panel hidden">
+              <div class="card-head-row">
+                <div>
+                  <h3>Storage</h3>
+                  <p class="muted">Main website live storage usage (1 GB cap). Deleted PNGs in Bin do not count.</p>
+                </div>
+                <strong id="admSetStorageUsed">0 MB / 1 GB</strong>
               </div>
 
-              <div class="form-group">
-                <label for="setAdminName">Display Name</label>
-                <input type="text" id="setAdminName" required placeholder="Royal Gamer" />
+              <!-- Google-Style Multi-Color Segmented Progress Bar -->
+              <div class="g-storage-track" aria-label="Storage breakdown">
+                <div id="gSegBlue" class="g-seg blue" style="width:0%"></div>
+                <div id="gSegGreen" class="g-seg green" style="width:0%"></div>
+                <div id="gSegYellow" class="g-seg yellow" style="width:0%"></div>
+                <div id="gSegRed" class="g-seg red" style="width:0%"></div>
+              </div>
+              <div class="g-storage-legend">
+                <span><i class="g-dot blue"></i> Standard PNGs</span>
+                <span><i class="g-dot green"></i> HD PNGs (500 KB+)</span>
+                <span><i class="g-dot yellow"></i> Users &amp; Data</span>
+                <span><i class="g-dot red"></i> Config &amp; Meta</span>
+                <span id="admSetStoragePct" class="muted" style="margin-left:auto;">0% used</span>
               </div>
 
-              <div class="form-group">
-                <label for="setAdminBio">Bio</label>
-                <textarea id="setAdminBio" rows="3" maxlength="160" placeholder="Write a short bio..."></textarea>
-                <div class="bio-meta">
-                  <span id="bioCharCount">0/160</span>
-                  <span class="field-hint">A short description to tell everyone a little bit about you.</span>
+              <!-- 4 Category Breakdown Cards -->
+              <div class="g-storage-cards">
+                <div class="g-scard">
+                  <div class="g-scard-top"><i class="g-dot blue"></i><span>Standard PNGs</span></div>
+                  <strong id="gSizeStd">0 MB</strong>
+                  <small id="gCountStd" class="muted">0 files</small>
+                </div>
+                <div class="g-scard">
+                  <div class="g-scard-top"><i class="g-dot green"></i><span>HD PNGs</span></div>
+                  <strong id="gSizeHd">0 MB</strong>
+                  <small id="gCountHd" class="muted">0 files</small>
+                </div>
+                <div class="g-scard">
+                  <div class="g-scard-top"><i class="g-dot yellow"></i><span>Users &amp; Profiles</span></div>
+                  <strong id="gSizeUsers">0 KB</strong>
+                  <small id="gCountUsers" class="muted">0 accounts</small>
+                </div>
+                <div class="g-scard">
+                  <div class="g-scard-top"><i class="g-dot red"></i><span>Config &amp; Meta</span></div>
+                  <strong id="gSizeMeta">0 KB</strong>
+                  <small class="muted">Live site data</small>
                 </div>
               </div>
 
-              <button type="submit" class="btn btn-primary" style="width:fit-content;">Save changes</button>
-            </form>
-          </div>
+              <div class="mpop-divider" style="margin:20px 0;"></div>
 
-          <!-- 2. Account and Security (Exact Modrinth Layout — PC + Mobile) -->
-          <div id="mstab-security" class="panel-card m-panel hidden">
-            <h2>Account security</h2>
-
-            <div class="modrinth-sec-row">
-              <div class="modrinth-sec-info">
-                <strong>Email</strong>
-                <p class="sec-sub">Changes the email associated with your account.</p>
-                <p id="setAdminEmailReadonly" class="sec-desc" style="margin-top:4px;">Loading...</p>
-                <div id="changeEmailBox" class="inline-action-row hidden" style="margin-top:10px;">
-                  <input type="email" id="setNewEmail" placeholder="Enter new email address..." />
-                  <button type="button" id="btnConfirmChangeEmail" class="btn btn-primary btn-sm">Send link</button>
+              <!-- Deleted PNGs Bin (Does NOT count toward storage) -->
+              <div class="card-head-row" style="flex-wrap:wrap;">
+                <div>
+                  <h4 style="display:flex;align-items:center;gap:8px;">
+                    <svg style="width:18px;height:18px;color:#9ba3b0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                    Deleted PNGs Bin (<span id="binCount">0</span>)
+                  </h4>
+                  <p class="muted">Bin items use 0 MB of your live storage.</p>
                 </div>
-              </div>
-              <button type="button" id="btnChangeEmail" class="m-pill-btn">
-                <i class="fa-regular fa-pen-to-square"></i> Change email
-              </button>
-            </div>
-
-            <div class="modrinth-sec-row">
-              <div class="modrinth-sec-info">
-                <strong>Password</strong>
-                <p class="sec-sub">Set a permanent password to login to your account.</p>
-                <div id="changePassBox" class="inline-action-row hidden" style="margin-top:10px;">
-                  <input type="password" id="setNewPassword" placeholder="New password (min 6 chars)..." />
-                  <button type="button" id="btnConfirmChangePassword" class="btn btn-primary btn-sm">Save</button>
-                </div>
-              </div>
-              <button type="button" id="btnChangePassword" class="m-pill-btn">
-                <i class="fa-solid fa-key"></i> Change password
-              </button>
-            </div>
-
-            <div class="modrinth-sec-row">
-              <div class="modrinth-sec-info">
-                <strong>Two-factor authentication</strong>
-                <p class="sec-sub">Add an additional layer of security to your account during login.</p>
-              </div>
-              <button type="button" class="m-pill-btn" onclick="alert('Enable 2FA from your Google / Firebase Console.')">
-                <i class="fa-solid fa-plus"></i> Setup 2FA
-              </button>
-            </div>
-
-            <div class="modrinth-sec-row">
-              <div class="modrinth-sec-info">
-                <strong>Manage authentication providers</strong>
-                <p class="sec-sub">Manage sign-on methods including Email & Google.</p>
-              </div>
-              <button type="button" class="m-pill-btn" onclick="alert('Managed via Firebase Authentication.')">
-                <i class="fa-solid fa-gear"></i> Manage providers
-              </button>
-            </div>
-
-            <div class="modrinth-sec-row" style="border-bottom:none; padding-bottom:4px;">
-              <div class="modrinth-sec-info">
-                <strong>Manage passkeys</strong>
-                <p class="sec-sub">Manage your registered passkeys, or add a new one.</p>
-              </div>
-              <button type="button" class="m-pill-btn" onclick="alert('Passkeys coming soon.')">
-                <i class="fa-solid fa-user-lock"></i> Manage passkeys
-              </button>
-            </div>
-          </div>
-
-          <!-- 3. Sessions (Modrinth Exact Style) -->
-          <div id="mstab-sessions" class="panel-card m-panel hidden">
-            <h2>Sessions</h2>
-            <p class="panel-sub">
-              These are all the devices currently signed in with your PNGCrate Admin account.
-              You can sign out of each one individually by revoking their session.
-            </p>
-            <div id="sessionsList" class="sessions-list" style="margin-top:18px;"></div>
-          </div>
-
-          <!-- 2. Appearance (Modrinth 3 Cards) -->
-          <div id="mstab-appearance" class="panel-card m-panel hidden">
-            <h2>Color theme</h2>
-            <p class="panel-sub">Select your preferred color theme across PNGCrate Admin.</p>
-            <div class="theme-cards-grid">
-              <button type="button" class="m-theme-card" data-theme-mode="system">
-                <div class="theme-preview prev-system">
-                  <span class="prev-box"></span>
-                  <span class="prev-lines"><i></i><i></i></span>
-                </div>
-                <div class="theme-card-foot"><span class="radio-dot"></span> Sync with system</div>
-              </button>
-
-              <button type="button" class="m-theme-card" data-theme-mode="light">
-                <div class="theme-preview prev-light">
-                  <span class="prev-box"></span>
-                  <span class="prev-lines"><i></i><i></i></span>
-                </div>
-                <div class="theme-card-foot"><span class="radio-dot"></span> Light <i class="fa-regular fa-sun"></i></div>
-              </button>
-
-              <button type="button" class="m-theme-card" data-theme-mode="dark">
-                <div class="theme-preview prev-dark">
-                  <span class="prev-box"></span>
-                  <span class="prev-lines"><i></i><i></i></span>
-                </div>
-                <div class="theme-card-foot"><span class="radio-dot"></span> Dark <i class="fa-regular fa-moon"></i></div>
-              </button>
-            </div>
-          </div>
-
-          <!-- 3. Storage (Multi-Color Segmented Progress Bar + 80%/95% Alerts) -->
-          <div id="mstab-storage" class="panel-card m-panel hidden">
-            <h2>Storage</h2>
-            <p class="panel-sub">Real-time 1 GB global storage breakdown across all PNGCrate assets.</p>
-
-            <div class="storage-box">
-              <div class="storage-top-row">
-                <strong>Global Storage Used</strong>
-                <span id="storageStatsText">0 KB / 1 GB (0.00%)</span>
-              </div>
-
-              <!-- 4-Color Segmented Bar -->
-              <div class="storage-bar-track segmented-track" aria-label="Global storage breakdown">
-                <div id="segPngs" class="seg-fill seg-pngs" style="width: 0%;" title="Minecraft PNGs"></div>
-                <div id="segGuides" class="seg-fill seg-guides" style="width: 0%;" title="Guide Images"></div>
-                <div id="segAvatars" class="seg-fill seg-avatars" style="width: 0%;" title="Avatars & Banners"></div>
-                <div id="segBio" class="seg-fill seg-bio" style="width: 0%;" title="Biography Text"></div>
-              </div>
-
-              <!-- Legend (PC: 4-col | Mobile: 2x2) -->
-              <div class="storage-legend-grid">
-                <div class="legend-item">
-                  <span class="legend-dot seg-pngs"></span>
-                  <div>
-                    <small>Minecraft PNGs</small>
-                    <strong id="legPngsSize">0 KB</strong>
-                  </div>
-                </div>
-                <div class="legend-item">
-                  <span class="legend-dot seg-guides"></span>
-                  <div>
-                    <small>Guide Images</small>
-                    <strong id="legGuidesSize">0 KB</strong>
-                  </div>
-                </div>
-                <div class="legend-item">
-                  <span class="legend-dot seg-avatars"></span>
-                  <div>
-                    <small>Avatars & Banners</small>
-                    <strong id="legAvatarsSize">0 KB</strong>
-                  </div>
-                </div>
-                <div class="legend-item">
-                  <span class="legend-dot seg-bio"></span>
-                  <div>
-                    <small>Biography Text</small>
-                    <strong id="legBioSize">0 KB</strong>
-                  </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button type="button" id="binRestoreAllBtn" class="btn-slate m-press">Restore All</button>
+                  <button type="button" id="binClearAllBtn" class="btn-del-original m-press">Clear Bin</button>
                 </div>
               </div>
 
-              <!-- 80% / 95% Warning Banner (Hidden below 80%) -->
-              <div id="storageAlertBanner" class="storage-alert hidden" role="alert">
-                <i id="storageAlertIcon" class="fa-solid fa-triangle-exclamation"></i>
-                <span id="storageAlertText"></span>
-              </div>
+              <div id="binPngGrid" class="bin-grid"></div>
+
+              <div class="mpop-divider" style="margin:20px 0;"></div>
+              <button type="button" id="adminExportCsvBtn" class="btn-green m-press">Export All PNGs CSV</button>
             </div>
           </div>
         </div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- ===== LOGIN PAGE (Screenshot Split Card, Light Mode, No Social Icons) ===== -->
-  <div id="loginPageOverlay" class="auth-overlay hidden" role="dialog" aria-modal="true">
-    <div class="auth-card">
-      <div class="auth-left">
-        <form id="adminLoginForm" class="auth-form">
-          <h1>Sign in</h1>
-          <p class="auth-sub">Enter your admin account details</p>
-          <input type="email" id="loginEmail" required placeholder="Email" autocomplete="email" />
-          <input type="password" id="loginPassword" required placeholder="Password" autocomplete="current-password" />
-          <button type="button" id="forgotPasswordBtn" class="auth-forgot">Forgot your password?</button>
-          <button type="submit" class="auth-signin-btn">SIGN IN</button>
-        </form>
-      </div>
-      <div class="auth-right">
-        <h2>Hello, Admin!</h2>
-        <p>Sign in with your authorized email to upload, edit, and manage PNGCrate content.</p>
-        <button type="button" id="closeLoginPageBtn" class="auth-outline-btn">BACK TO PANEL</button>
-      </div>
-    </div>
+      </section>
+    </main>
   </div>
 
-  <!-- ===== EDIT PNG MODAL (Modrinth Landscape Style) ===== -->
-  <div id="editPngModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-    <div class="modal-card modal-upload-landscape">
-      <div class="modal-head">
-        <h3><i class="fa-regular fa-pen-to-square" style="color:var(--primary);"></i> Edit PNG</h3>
-        <button type="button" id="editCloseXBtn" class="icon-close-btn m-press-anim" aria-label="Close">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
+  <!-- RIGHT-CLICK / CLICK CONTEXT MENU (3 OPTIONS: COPY, DOWNLOAD, DELETE) -->
+  <div id="adminCtxMenu" class="ctx-menu hidden">
+    <button type="button" id="ctxCopyPngBtn" class="ctx-item copy-blue m-press"><i class="fa-regular fa-copy"></i> Copy PNG</button>
+    <button type="button" id="ctxDownloadPngBtn" class="ctx-item dl-green m-press"><i class="fa-solid fa-download"></i> Download</button>
+    <button type="button" id="ctxDeleteBtn" class="ctx-item del-red m-press"><i class="fa-regular fa-trash-can"></i> Delete</button>
+  </div>
 
-      <form id="editPngForm" class="upload-landscape-form">
+  <!-- EDIT PNG MODAL -->
+  <div id="editPngModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3>Edit PNG</h3>
+      <form id="editPngForm" class="stack-form" style="margin-top:14px;">
         <input type="hidden" id="editPngId" />
-
-        <div class="upload-landscape-grid">
-          <!-- LEFT: LIVE PREVIEW -->
-          <div class="upload-preview-stage upload-preview-left" style="cursor:default;">
-            <img id="editPngPreview" alt="PNG Preview" />
-          </div>
-
-          <!-- RIGHT: PRE-FILLED DETAILS -->
-          <div class="upload-details-right">
-            <div class="form-group">
-              <label for="editPngTitle">Title *</label>
-              <input type="text" id="editPngTitle" required />
-            </div>
-
-            <div class="form-group">
-              <label for="editPngDesc">Description</label>
-              <textarea id="editPngDesc" class="no-resize" rows="3"></textarea>
-            </div>
-
-            <div class="form-group">
-              <label for="editPngTagInput">Tags (Press Enter — no hashtags)</label>
-              <div class="yt-tags-wrap">
-                <div id="editPngTagsList" class="yt-tags-list"></div>
-                <input type="text" id="editPngTagInput" placeholder="Add tag and press Enter..." />
-              </div>
-            </div>
-
-            <div class="form-row-2">
-              <div class="form-group">
-                <label for="editPngLicense">License</label>
-                <select id="editPngLicense">
-                  <option value="Free for Creators">Free for Creators</option>
-                  <option value="CC0 / Public Domain">CC0 / Public Domain</option>
-                  <option value="Personal Use Only">Personal Use Only</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label for="editPngCategory">Category</label>
-                <input type="text" id="editPngCategory" required />
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label for="editPngUrl">PNG Link *</label>
-              <input type="url" id="editPngUrl" required />
-            </div>
-          </div>
+        <div class="form-group">
+          <label for="editPngTitle">Title</label>
+          <input type="text" id="editPngTitle" required />
         </div>
-
-        <div class="modal-actions" style="margin-top:4px;">
-          <button type="button" id="editCancelBtn" class="btn btn-ghost m-press-anim">Cancel</button>
-          <button type="submit" class="btn btn-primary btn-lg m-press-anim" style="flex:1;">
-            <i class="fa-solid fa-check"></i> Update PNG
-          </button>
+        
+        <div class="form-group">
+          <label for="editPngTags">Tags (comma separated)</label>
+          <input type="text" id="editPngTags" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="editPngCancelBtn" class="btn-slate m-press">Cancel</button>
+          <button type="submit" class="btn-green m-press">Save Live</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- ===== UPLOAD PNG MODAL (Landscape Modrinth Style on PC) ===== -->
-  <div id="uploadCardModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-    <div class="modal-card modal-upload-landscape">
-      <div class="modal-head">
-        <h3><i class="fa-solid fa-cloud-arrow-up" style="color:var(--primary);"></i> Upload PNG</h3>
-        <button type="button" id="closeUploadModalBtn" class="icon-close-btn" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+  <!-- LOGOUT CONFIRM MODAL -->
+  <div id="admLogoutModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3>Log out</h3>
+      <p class="muted" style="margin:10px 0 18px;">Are you sure you want to log out from PNGCrate Admin Panel?</p>
+      <div class="modal-actions">
+        <button type="button" id="admLogoutCancelBtn" class="btn-slate m-press">Cancel</button>
+        <button type="button" id="admLogoutConfirmBtn" class="btn-red m-press">Log out</button>
       </div>
-
-      <form id="modalUploadForm" class="upload-landscape-form">
-        <div class="upload-landscape-grid">
-          <!-- LEFT: LIVE PREVIEW / DRAG & DROP -->
-          <div class="upload-preview-col">
-            <label for="mUploadFileInput" class="upload-preview-stage upload-preview-left" id="modalDropZone">
-              <input type="file" id="mUploadFileInput" accept="image/png,image/webp,image/jpeg" hidden />
-              <img id="modalUploadPreview" class="hidden" alt="PNG Preview" />
-              <div id="modalPreviewPlaceholder" class="preview-placeholder">
-                <i class="fa-solid fa-cloud-arrow-up"></i>
-                <strong>Click or drag & drop PNG</strong>
-                <span>or paste a direct link on the right</span>
-              </div>
-            </label>
-            <div id="modalUploadFileName" class="upload-preview-filename hidden"></div>
-          </div>
-
-          <!-- RIGHT: ALL DETAILS -->
-          <div class="upload-details-right">
-            <div class="form-group">
-              <label for="mUploadTitle">Title *</label>
-              <input type="text" id="mUploadTitle" required placeholder="e.g., Minecraft Golden Apple PNG" />
-            </div>
-
-            <div class="form-group">
-              <label for="mUploadDesc">Description</label>
-              <textarea id="mUploadDesc" class="no-resize" rows="3" placeholder="Write a short description..."></textarea>
-            </div>
-
-            <div class="form-group">
-              <label for="mUploadTagInput">Tags (Press Enter — no hashtags)</label>
-              <div class="yt-tags-wrap">
-                <div id="mUploadTagsList" class="yt-tags-list"></div>
-                <input type="text" id="mUploadTagInput" placeholder="Add tag and press Enter..." />
-              </div>
-            </div>
-
-            <div class="form-row-2">
-              <div class="form-group">
-                <label for="mUploadLicense">License</label>
-                <select id="mUploadLicense">
-                  <option value="Free for Creators">Free for Creators</option>
-                  <option value="CC0 / Public Domain">CC0 / Public Domain</option>
-                  <option value="Personal Use Only">Personal Use Only</option>
-                </select>
-              </div>
-
-              <div class="form-group">
-                <label for="mUploadCategory">Category</label>
-                <div class="category-select-row">
-                  <select id="mUploadCategory">
-                    <option value="Minecraft">Minecraft</option>
-                    <option value="Gaming">Gaming</option>
-                    <option value="UI Icons">UI Icons</option>
-                    <option value="General">General</option>
-                  </select>
-                  <button type="button" id="addNewCategoryBtn" class="btn-add-cat" title="Create new category">
-                    <i class="fa-solid fa-plus"></i>
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label for="mUploadUrl">Paste PNG Link *</label>
-              <input type="url" id="mUploadUrl" required placeholder="https://example.com/image.png" />
-            </div>
-          </div>
-        </div>
-
-        <!-- BOTTOM: FULL-WIDTH LANDSCAPE UPLOAD BUTTON -->
-        <button type="submit" class="btn btn-primary btn-lg upload-submit-wide">
-          <i class="fa-solid fa-cloud-arrow-up"></i> Upload PNG
-        </button>
-      </form>
     </div>
   </div>
 
-  <!-- ===== CUSTOM DELETE CONFIRMATION MODAL (No Browser Popup) ===== -->
-  <div id="deleteConfirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-    <div class="modal-card delete-confirm-card">
-      <div class="modal-head">
-        <h3 style="color:var(--danger);"><i class="fa-regular fa-trash-can"></i> Delete PNG</h3>
-        <button type="button" id="delCloseXBtn" class="icon-close-btn m-press-anim" aria-label="Close">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-      <p id="deleteConfirmText" style="color:var(--text-muted); font-size:0.94rem; margin:14px 0 20px;">
-        Are you sure you want to delete this PNG? This action cannot be undone.
+  <!-- DELETE PNG CONFIRM MODAL -->
+  <div id="deletePngModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3>Delete PNG</h3>
+      <p class="muted" style="margin:10px 0 18px;">
+        Are you sure you want to delete <strong id="deletePngNameText" style="color:#ecf0f1;">this PNG</strong>? This cannot be undone.
       </p>
       <div class="modal-actions">
-        <button type="button" id="delCancelBtn" class="btn btn-ghost m-press-anim">Cancel</button>
-        <button type="button" id="delConfirmBtn" class="btn btn-danger m-press-anim">
+        <button type="button" id="deletePngCancelBtn" class="btn-slate m-press">Cancel</button>
+        <button type="button" id="deletePngConfirmBtn" class="btn-del-original m-press">
           <i class="fa-regular fa-trash-can"></i> Delete
         </button>
       </div>
     </div>
   </div>
-
-  <!-- ===== BACK TO TOP ARROW (Modrinth Dark Slate) ===== -->
-  <button type="button" id="backToTopBtn" class="back-to-top-btn" aria-label="Back to top" title="Back to top">
-    <i class="fa-solid fa-arrow-up"></i>
-  </button>
-
-  <!-- ===== ADMIN PNG RIGHT-CLICK / LONG-PRESS MENU (2 OPTIONS: EDIT & DELETE) ===== -->
-  <div id="adminPngContextMenu" class="png-ctx-menu hidden" role="menu">
-    <button type="button" id="ctxAdminEditBtn" class="ctx-btn ctx-edit m-press-anim" role="menuitem">
-      <i class="fa-regular fa-pen-to-square"></i> Edit
+  <!-- BIN CONTEXT MENU (RIGHT-CLICK / CLICK: 2 OPTIONS) -->
+  <div id="binCtxMenu" class="ctx-menu hidden">
+    <button type="button" id="binCtxRestoreBtn" class="ctx-item dl-green m-press">
+      <svg style="width:16px;height:16px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+      <span>Restore</span>
     </button>
-    <button type="button" id="ctxAdminDeleteBtn" class="ctx-btn ctx-delete m-press-anim" role="menuitem">
-      <i class="fa-regular fa-trash-can"></i> Delete
+    <button type="button" id="binCtxDeleteBtn" class="ctx-item del-red m-press">
+      <svg style="width:16px;height:16px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+      <span>Delete</span>
     </button>
   </div>
 
-  <!-- TOAST -->
-  <div id="toastContainer" class="toast-container"></div>
+  <!-- BIN SINGLE DELETE CONFIRM MODAL -->
+  <div id="binSingleDelModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3>Delete Permanently</h3>
+      <p class="muted" style="margin:10px 0 18px;">
+        Are you sure you want to permanently delete <strong id="binSingleDelName" style="color:#ecf0f1;">this PNG</strong> from Bin? This cannot be undone.
+      </p>
+      <div class="modal-actions">
+        <button type="button" id="binSingleDelCancelBtn" class="btn-slate m-press">Cancel</button>
+        <button type="button" id="binSingleDelConfirmBtn" class="btn-del-original m-press">Delete</button>
+      </div>
+    </div>
+  </div>
 
-  <script type="module" src="script.js"></script>
+  <!-- CLEAR ALL BIN CONFIRM MODAL -->
+  <div id="binClearModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3>Clear Bin</h3>
+      <p class="muted" style="margin:10px 0 18px;">
+        Are you sure you want to permanently delete <strong id="binClearCountText" style="color:#ecf0f1;">all PNGs</strong> in the Bin? This cannot be undone.
+      </p>
+      <div class="modal-actions">
+        <button type="button" id="binClearCancelBtn" class="btn-slate m-press">Cancel</button>
+        <button type="button" id="binClearConfirmBtn" class="btn-del-original m-press">Clear Bin</button>
+      </div>
+    </div>
+  </div>
+  <div id="adminToastWrap" class="toast-wrap"></div>
+  <script type="module" src="./script.js"></script>
 </body>
 </html>
