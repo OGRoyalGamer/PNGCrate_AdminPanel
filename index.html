@@ -105,10 +105,41 @@
           <svg class="fnav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="8" rx="2" ry="2"/><rect x="2" y="13" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="7" x2="6.01" y2="7"/><line x1="6" y1="17" x2="6.01" y2="17"/></svg>
           <span>Controls</span>
         </button>
+
+        <!-- Modrinth "Additionals" Dropdown Tab (Settings, Storage, Bin) -->
+        <div class="fnav-dropdown-wrap">
+          <button type="button" id="navAdditionalsDropBtn" class="fnav-link fnav-manage-btn m-press" aria-expanded="false">
+            <svg class="fnav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+            <span>Additionals</span>
+            <svg class="fnav-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div id="navAdditionalsDropdown" class="modrinth-popover modrinth-exact hidden">
+            <button type="button" class="mpop-item m-press" data-add-action="settings">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              <span>Settings</span>
+            </button>
+            <button type="button" class="mpop-item m-press" data-add-action="storage">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+              <span>Storage</span>
+            </button>
+            <button type="button" class="mpop-item m-press" data-add-action="bin">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+              <span>Bin</span>
+            </button>
+          </div>
+        </div>
+        
       </div>
 
-      <!-- BIGGER PROFILE ICON (RIGHT) -->
-      <div class="floating-profile-wrap">
+      <!-- RIGHT: MOBILE MENU BUTTON + BIGGER PROFILE ICON -->
+      <div class="floating-profile-wrap" style="display:flex;align-items:center;gap:10px;">
+        <button type="button" id="admMobileMenuBtn" class="adm-mob-menu-btn m-press" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+        </button>
         <button type="button" id="adminProfileBtn" class="admin-avatar-lg m-press" aria-label="Admin profile">
           <img id="adminAvatarImg" src="PNGCrate.jpg" alt="Admin" />
         </button>
@@ -325,22 +356,101 @@
 
       <!-- VIEW 6: ANALYTICS (TOP PNGs & CATEGORIES) -->
       <section id="tab-analytics" class="tab-view">
-        <div class="section-head">
+  <div class="section-head">
+    <div>
+      <h2>Live Analytics</h2>
+      <p class="muted">Real-time views, downloads, active users, logins &amp; geo breakdown.</p>
+    </div>
+    <span class="live-dot-badge"><span class="dot"></span> Live Sync</span>
+  </div>
+
+  <!-- Live KPI Cards -->
+  <div class="an-kpi-grid">
+    <div class="an-kpi-card">
+      <span class="an-kpi-label">Active Now</span>
+      <strong id="anActiveNow" class="an-green">0</strong>
+      <small id="anActiveSub" class="muted">0 logged in · 0 guest</small>
+    </div>
+    <div class="an-kpi-card">
+      <span class="an-kpi-label">Total Site Views</span>
+      <strong id="anSiteViews">0</strong>
+      <small class="muted">All-time visits</small>
+    </div>
+    <div class="an-kpi-card">
+      <span class="an-kpi-label">Total PNG Views</span>
+      <strong id="anPngViews">0</strong>
+      <small class="muted">Opened PNGs</small>
+    </div>
+    <div class="an-kpi-card">
+      <span class="an-kpi-label">Total Downloads</span>
+      <strong id="anDownloads">0</strong>
+      <small class="muted">Real downloads</small>
+    </div>
+    <div class="an-kpi-card">
+      <span class="an-kpi-label">Total Copies</span>
+      <strong id="anCopies">0</strong>
+      <small class="muted">Copy PNG clicks</small>
+    </div>
+    <div class="an-kpi-card">
+      <span class="an-kpi-label">Logins Tracked</span>
+      <strong id="anLogins">0</strong>
+      <small class="muted">User sign-ins</small>
+    </div>
+  </div>
+
+  <!-- Countries, States & Devices -->
+  <div class="an-three-col">
+    <div class="slate-card">
+      <h4>Top Countries</h4>
+      <div id="anCountriesList" class="an-list"><p class="muted">Waiting for data...</p></div>
+    </div>
+    <div class="slate-card">
+      <h4>Top States / Regions</h4>
+      <div id="anStatesList" class="an-list"><p class="muted">Waiting for data...</p></div>
+    </div>
+    <div class="slate-card">
+      <h4>Devices</h4>
+      <div id="anDevicesList" class="an-list"><p class="muted">Waiting for data...</p></div>
+    </div>
+  </div>
+
+  <!-- Recent Logins & Recent Downloaders -->
+  <div class="an-two-col">
+    <div class="slate-card">
+      <h4>Recent Logins</h4>
+      <div id="anLoginLogs" class="an-log-list"><p class="muted">No logins logged yet.</p></div>
+    </div>
+    <div class="slate-card">
+      <h4>Recent Downloads &amp; Copies</h4>
+      <div id="anDownloadLogs" class="an-log-list"><p class="muted">No downloads logged yet.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- DEDICATED BIN SECTION (ALL DELETED PNGs) -->
+      <section id="tab-bin" class="tab-view">
+        <div class="section-head bin-page-head">
           <div>
-            <h2>Live Analytics</h2>
-            <p class="muted">Real-time Firestore counters (your 3 test emails are automatically excluded on the main site).</p>
+            <h2 class="bin-page-title">
+              <svg class="bin-title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+              <span>Deleted PNGs Bin (<span id="binPageCount">0</span>)</span>
+            </h2>
+            <p class="muted bin-page-sub">All deleted PNGs are safely stored here. Restore or permanently delete them anytime.</p>
+          </div>
+
+          <div class="bin-top-actions">
+            <button type="button" id="binPageRestoreAllBtn" class="btn-restore-light m-press">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+              <span>Restore All</span>
+            </button>
+            <button type="button" id="binPageDeleteAllBtn" class="btn-del-original m-press">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+              <span>Delete All</span>
+            </button>
           </div>
         </div>
-        <div class="analytics-grid">
-          <div class="slate-card">
-            <h3 style="margin-bottom:12px;">Top Downloaded PNGs</h3>
-            <div id="topDownloadedList" class="rank-list"></div>
-          </div>
-          <div class="slate-card">
-            <h3 style="margin-bottom:12px;">Most Liked PNGs</h3>
-            <div id="topLikedList" class="rank-list"></div>
-          </div>
-        </div>
+
+        <div id="binPagePngGrid" class="png-grid-8"></div>
       </section>
 
       <!-- VIEW 7: LIVE CONTROLS (INSTANT SYNC TO MAIN SITE) -->
@@ -577,7 +687,7 @@
               </div>
               <div class="g-storage-legend">
                 <span><i class="g-dot blue"></i> Standard PNGs</span>
-                <span><i class="g-dot green"></i> HD PNGs (500 KB+)</span>
+                <span><i class="g-dot green"></i> Texts</span>
                 <span><i class="g-dot yellow"></i> Users &amp; Data</span>
                 <span><i class="g-dot red"></i> Config &amp; Meta</span>
                 <span id="admSetStoragePct" class="muted" style="margin-left:auto;">0% used</span>
@@ -591,9 +701,9 @@
                   <small id="gCountStd" class="muted">0 files</small>
                 </div>
                 <div class="g-scard">
-                  <div class="g-scard-top"><i class="g-dot green"></i><span>HD PNGs</span></div>
-                  <strong id="gSizeHd">0 MB</strong>
-                  <small id="gCountHd" class="muted">0 files</small>
+                  <div class="g-scard-top"><i class="g-dot green"></i><span>Texts</span></div>
+                  <strong id="gSizeHd">0 KB</strong>
+                  <small id="gCountHd" class="muted">0 items</small>
                 </div>
                 <div class="g-scard">
                   <div class="g-scard-top"><i class="g-dot yellow"></i><span>Users &amp; Profiles</span></div>
@@ -704,6 +814,23 @@
     </button>
   </div>
 
+  <!-- BIN SINGLE RESTORE CONFIRM MODAL -->
+  <div id="binSingleRestoreModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3>Restore PNG</h3>
+      <p class="muted" style="margin:10px 0 18px;">
+        Are you sure you want to restore <strong id="binSingleRestoreName" style="color:#2ecc71;">this PNG</strong> back to the live website?
+      </p>
+      <div class="modal-actions">
+        <button type="button" id="binSingleRestoreCancelBtn" class="btn-slate m-press">Cancel</button>
+        <button type="button" id="binSingleRestoreConfirmBtn" class="btn-restore-light m-press">
+          <svg style="width:16px;height:16px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+          <span>Restore</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- BIN SINGLE DELETE CONFIRM MODAL -->
   <div id="binSingleDelModal" class="modal-backdrop hidden">
     <div class="modal-card">
@@ -714,6 +841,23 @@
       <div class="modal-actions">
         <button type="button" id="binSingleDelCancelBtn" class="btn-slate m-press">Cancel</button>
         <button type="button" id="binSingleDelConfirmBtn" class="btn-del-original m-press">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESTORE ALL BIN CONFIRM MODAL -->
+  <div id="binRestoreAllModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3>Restore All PNGs</h3>
+      <p class="muted" style="margin:10px 0 18px;">
+        Are you sure you want to restore <strong id="binRestoreCountText" style="color:#2ecc71;">all PNGs</strong> back to the live website?
+      </p>
+      <div class="modal-actions">
+        <button type="button" id="binRestoreCancelBtn" class="btn-slate m-press">Cancel</button>
+        <button type="button" id="binRestoreConfirmBtn" class="btn-restore-light m-press">
+          <svg style="width:16px;height:16px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+          <span>Restore All</span>
+        </button>
       </div>
     </div>
   </div>
@@ -731,6 +875,143 @@
       </div>
     </div>
   </div>
+
+  <!-- MOBILE MODRINTH SLIDE-IN MENU DRAWER -->
+  <div id="admDrawerBackdrop" class="adm-drawer-backdrop hidden"></div>
+  <aside id="admMobileDrawer" class="adm-mobile-drawer" aria-label="Mobile Navigation">
+    <div class="adm-drawer-head">
+      <div class="adm-drawer-brand">
+        <img src="PNGCrate.jpg" alt="PNGCrate" />
+        <span>PNG<b>Crate</b></span>
+      </div>
+      <button type="button" id="admDrawerCloseBtn" class="adm-drawer-close m-press" aria-label="Close menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="adm-drawer-links">
+      <!-- Manage Accordion Dropdown (Opens Inside Drawer, Pushes Items Down) -->
+      <div class="adm-d-group">
+        <button type="button" id="admDrawerManageBtn" class="adm-dlink adm-d-manage m-press" aria-expanded="false">
+          <span class="adm-d-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+            <span>Manage</span>
+          </span>
+          <svg class="adm-d-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+
+        <div id="admDrawerManageSub" class="adm-d-sub">
+          <div class="adm-d-sub-inner">
+            <button type="button" class="adm-dsub-item m-press" data-drawer-tab="dashboard">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+              <span>Dashboard</span>
+            </button>
+            <button type="button" class="adm-dsub-item m-press" data-drawer-tab="pngs">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+              <span>All PNGs</span>
+            </button>
+            <button type="button" class="adm-dsub-item m-press" data-drawer-tab="upload">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span>Upload PNG</span>
+            </button>
+            <button type="button" class="adm-dsub-item m-press" data-drawer-tab="users">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              <span>Users</span>
+            </button>
+            <button type="button" class="adm-dsub-item m-press" data-drawer-tab="analytics">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+              <span>Analytics</span>
+            </button>
+            <button type="button" class="adm-dsub-item m-press" data-drawer-tab="controls">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="8" rx="2"/><rect x="2" y="13" width="20" height="8" rx="2"/><line x1="6" y1="7" x2="6.01" y2="7"/><line x1="6" y1="17" x2="6.01" y2="17"/></svg>
+              <span>Live Controls</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Tabs (Same Icons & Order as PC) -->
+      <button type="button" class="adm-dlink m-press" data-drawer-tab="pngs">
+        <span class="adm-d-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+          <span>PNGs</span>
+        </span>
+      </button>
+
+      <button type="button" class="adm-dlink m-press" data-drawer-tab="upload">
+        <span class="adm-d-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span>Upload</span>
+        </span>
+      </button>
+
+      <button type="button" class="adm-dlink m-press" data-drawer-tab="analytics">
+        <span class="adm-d-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>Analytics</span>
+        </span>
+      </button>
+
+      <button type="button" class="adm-dlink m-press" data-drawer-tab="controls">
+        <span class="adm-d-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="8" rx="2"/><rect x="2" y="13" width="20" height="8" rx="2"/><line x1="6" y1="7" x2="6.01" y2="7"/><line x1="6" y1="17" x2="6.01" y2="17"/></svg>
+          <span>Controls</span>
+        </span>
+      </button>
+
+      <!-- Additionals Accordion Dropdown (Settings, Storage, Bin) -->
+      <div class="adm-d-group">
+        <button type="button" id="admDrawerAddBtn" class="adm-dlink adm-d-manage m-press" aria-expanded="false">
+          <span class="adm-d-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+            <span>Additionals</span>
+          </span>
+          <svg class="adm-d-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+
+        <div id="admDrawerAddSub" class="adm-d-sub">
+          <div class="adm-d-sub-inner">
+            <button type="button" class="adm-dsub-item m-press" data-drawer-add="settings">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              <span>Settings</span>
+            </button>
+            <button type="button" class="adm-dsub-item m-press" data-drawer-add="storage">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+              <span>Storage</span>
+            </button>
+            <button type="button" class="adm-dsub-item m-press" data-drawer-add="bin">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+              <span>Bin</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="adm-drawer-divider"></div>
+
+      <button type="button" class="adm-dlink m-press" data-drawer-tab="profile">
+        <span class="adm-d-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>My Profile</span>
+        </span>
+      </button>
+
+      <button type="button" class="adm-dlink m-press" data-drawer-tab="settings">
+        <span class="adm-d-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Settings</span>
+        </span>
+      </button>
+    </div>
+
+    <div class="adm-drawer-foot">
+      <button type="button" id="admDrawerLogoutBtn" class="btn-red m-press" style="width:100%;">Sign out</button>
+    </div>
+  </aside>
+
   <div id="adminToastWrap" class="toast-wrap"></div>
   <script type="module" src="./script.js"></script>
 </body>
